@@ -2,6 +2,9 @@
   "name": "tizizhijia.blog",
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "description": "梯子之家 Ladder Home Habitat MAX — 全平台设备适配、机场品牌资料与使用指南博客",
   "scripts": {
     "dev": "astro dev",
