@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+const guides = [
+  { slug: 'buying', title: '购买前的设备适配与订阅核验清单', badge: '阶段 01', summary: '下单前逐项检查预算、周期、设备兼容证据、退款条款与入口真实性。' },
+  { slug: 'subscriptions', title: '订阅管理：有效期、设备限制与更新规则', badge: '阶段 02', summary: '理解订阅链接的作用、同时在线设备上限、流量重置日与更新失败排查。' },
+  { slug: 'device-migration', title: '更换手机或电脑前的订阅迁移核验', badge: '阶段 03', summary: '换机前如何备份自定义规则、撤销旧设备授权与清理残余配置。' },
+  { slug: 'troubleshooting', title: '设备网络连接问题与常见故障判断', badge: '阶段 04', summary: '五步定位法：区分本地网络、系统时间、客户端版本、订阅余量与服务端公告。' },
+  { slug: 'security', title: '网络工具安全与订阅隐私指南', badge: '安全边界', summary: '客户端官方渠道核验、SHA-256 校验、订阅凭据保护与公共 Wi-Fi 注意事项。' },
+  { slug: 'free-services', title: '免费网络工具的使用条件与潜在风险', badge: '风险认知', summary: '为什么不轻信“永久免费不限流”宣传？客观评估免费试用的真实边界与隐私代价。' },
+];
+---
+
+<BaseLayout
+  title="梯子之家新手成长路线与使用指南｜梯子之家"
+  description="按新手四阶段学习路径整理网络工具选购核验、订阅管理、换机迁移、连接故障排查与安全隐私指南。"
+  canonicalPath="/guides/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '使用指南', url: '/guides/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '梯子之家新手成长路线与使用指南',
+    url: `${SITE.domain}/guides/`,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>使用指南</span>
+      </nav>
+
+      <h1>梯子之家新手成长路线与使用指南</h1>
+      <p style="max-width:76ch;">
+        不堆砌晦涩协议名词，而是围绕“认识工具 → 看懂套餐 → 核对设备 → 日常使用与排查”四个阶段，帮助个人与家庭用户建立清晰的使用与安全习惯。
+      </p>
+
+      <div class="grid-3" style="margin-top:24px;">
+        {guides.map((g) => (
+          <article class="card card-interactive">
+            <span class="badge badge-blue" style="margin-bottom:10px;">{g.badge}</span>
+            <h2 style="font-size:1.25rem; margin-bottom:8px;">
+              <a href={`/guides/${g.slug}/`} style="color:var(--ink);">{g.title}</a>
+            </h2>
+            <p style="font-size:0.9375rem; margin-bottom:14px;">{g.summary}</p>
+            <a class="btn btn-ghost btn-sm" href={`/guides/${g.slug}/`}>阅读指南 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

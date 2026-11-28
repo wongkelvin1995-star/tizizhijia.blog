@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { CLIENTS, type ClientMeta } from '../../data/clients';
+
+export function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClientMeta;
+}
+
+const { client } = Astro.props;
+const relatedClients = CLIENTS.filter((c) => c.slug !== client.slug).slice(0, 4);
+---
+
+<BaseLayout
+  title={`${client.name}：官方获取入口、使用指南与安全核验｜梯子之家`}
+  description={client.summary}
+  canonicalPath={client.url}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '客户端资源', url: '/clients/' },
+    { name: client.name, url: client.url },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${client.name} 官方来源核验与使用指南`,
+    datePublished: SITE.publishedDate,
+    dateModified: client.verifiedDate,
+    author: { '@type': 'Organization', name: SITE.author },
+    mainEntityOfPage: `${SITE.domain}${client.url}`,
+  }}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/clients/">客户端资源</a><span>/</span>
+        <span>{client.name}</span>
+      </nav>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-blue">{client.softwareType}</span>
+          <span class="badge badge-mint">{client.pricingModel}</span>
+          <span class="badge badge-neutral">{client.platforms.join(' / ')}</span>
+          <span class="badge badge-neutral">资料检查：{client.verifiedDate}</span>
+        </div>
+        <h1>{client.icon} {client.name}</h1>
+        <p style="font-size:1.0625rem;">{client.summary}</p>
+        <p style="margin-bottom:6px;"><strong>当前维护状态：</strong>{client.maintenanceStatus}</p>
+        <p style="margin-bottom:14px;"><strong>适合人群：</strong>{client.suitableUsers}</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href={client.officialSourceUrl} target="_blank" rel="nofollow noopener">
+            官方获取入口：{client.officialSourceLabel} ↗
+          </a>
+          <a class="btn btn-secondary" href="/clients/#client-comparisons">查看客户端对比专题</a>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-mobile-1" style="margin-bottom:24px;">
+        <section class="card">
+          <h2>核心功能与适用特色</h2>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px;">
+            {client.features.map((f) => (
+              <li>{f}</li>
+            ))}
+          </ul>
+          <h3>来源与版本核验要点</h3>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:0;">
+            {client.verificationNotes.map((n) => (
+              <li>{n}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>使用与安全注意事项</h2>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px;">
+            {client.cautions.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+          {(client.slug.startsWith('clash') || client.slug === 'mihomo' || client.slug === 'openclash') && (
+            <div class="notice notice-info" style="margin-top:14px;">
+              <strong>灵动云 Clash 与第三方订阅说明：</strong>如需了解 <a href="/brands/lingdong/">灵动云</a> 是否支持 Clash 或获取相关订阅信息，请统一通过灵动云官方客服渠道咨询最新服务情报，具体支持情况及申请方式以客服最新答复为准。
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>其他常见客户端入口</h2>
+        <div class="grid-4" style="margin-top:12px;">
+          {relatedClients.map((rc) => (
+            <a href={rc.url} class="card card-interactive" style="padding:14px; text-decoration:none;">
+              <strong style="display:block; color:var(--ink); margin-bottom:4px;">{rc.icon} {rc.name}</strong>
+              <span style="font-size:0.8rem; color:var(--muted);">{rc.platforms.join(' / ')}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

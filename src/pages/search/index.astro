@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="全站搜索：品牌、设备、客户端与文章｜梯子之家"
+  description="在梯子之家本地索引中搜索 34 家机场品牌、别名、全平台设备指南、客户端核验档案、套餐研究与原创文章。"
+  canonicalPath="/search/"
+  noindex={true}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '全站搜索', url: '/search/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>全站搜索</span>
+      </nav>
+
+      <h1>全站搜索</h1>
+      <p>输入品牌名称、英文别名、设备平台（Windows / Mac / iOS / 安卓 / 路由器）或客户端关键词。</p>
+
+      <div class="card" style="margin-bottom:24px;">
+        <form id="page-search-form" style="display:flex; flex-wrap:wrap; gap:10px;">
+          <input
+            id="page-search-input"
+            class="header-search-input"
+            style="flex: 1 1 260px; width:auto;"
+            type="search"
+            name="q"
+            placeholder="例如：灵动云、FlashLeap、Windows、Shadowrocket、流量估算…"
+            aria-label="全站搜索关键词"
+          />
+          <button class="btn btn-primary" type="submit">搜索</button>
+          <button id="page-search-clear" class="btn btn-ghost" type="button">清空</button>
+        </form>
+      </div>
+
+      <div id="search-status" style="margin-bottom:14px; font-size:0.9375rem; color:var(--muted);"></div>
+      <div id="search-results" class="grid-2 grid-mobile-1"></div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('page-search-input');
+      var form = document.getElementById('page-search-form');
+      var clearBtn = document.getElementById('page-search-clear');
+      var statusEl = document.getElementById('search-status');
+      var resultsEl = document.getElementById('search-results');
+      var indexData = null;
+
+      function normalize(s) {
+        return (s || '').toString().trim().toLowerCase();
+      }
+
+      function loadIndex() {
+        if (indexData) return Promise.resolve(indexData);
+        return fetch('/search-index.json')
+          .then(function (r) { return r.json(); })
+          .then(function (d) { indexData = d; return d; });
+      }
+
+      function render(q) {
+        var norm = normalize(q);
+        if (!norm) {
+          statusEl.textContent = '请输入关键词开始检索，或直接浏览下方核心栏目。';
+          resultsEl.innerHTML =
+            '<a class="card card-interactive" href="/brands/"><strong>18 家机场品牌索引</strong><p style="margin-bottom:0;">查看全部品牌与历史套餐</p></a>' +
+            '<a class="card card-interactive" href="/devices/"><strong>全平台设备指南</strong><p style="margin-bottom:0;">Windows / macOS / Android / iOS / 路由器</p></a>' +
+            '<a class="card card-interactive" href="/clients/"><strong>客户端资源中心</strong><p style="margin-bottom:0;">Clash / Shadowrocket / v2rayN 官方来源核验</p></a>' +
+            '<a class="card card-interactive" href="/tools/data-estimator/"><strong>家庭流量估算器</strong><p style="margin-bottom:0;">计算月度设备流量需求</p></a>';
+          return;
+        }
+
+        loadIndex().then(function (items) {
+          var matched = items.filter(function (it) {
+            var haystack = normalize(it.title + ' ' + it.summary + ' ' + (it.keywords || ''));
+            return haystack.indexOf(norm) !== -1;
+          });
+
+          statusEl.textContent = '共找到 ' + matched.length + ' 条与“' + q + '”相关的站内内容：';
+          if (!matched.length) {
+            resultsEl.innerHTML = '<div class="notice" style="grid-column:1/-1;">未找到直接匹配内容。您可以尝试缩短关键词，或浏览 <a href="/brands/">机场品牌</a>、<a href="/devices/">设备指南</a> 与 <a href="/faq/">常见问题</a>。</div>';
+            return;
+          }
+
+          resultsEl.innerHTML = matched.map(function (it) {
+            return '<article class="card card-interactive">' +
+              '<span class="badge badge-blue" style="margin-bottom:8px;">' + it.category + '</span>' +
+              '<h2 style="font-size:1.125rem;margin-bottom:6px;"><a href="' + it.url + '" style="color:var(--ink);">' + it.title + '</a></h2>' +
+              '<p style="font-size:0.875rem;margin-bottom:0;">' + it.summary + '</p>' +
+              '</article>';
+          }).join('');
+        }).catch(function () {
+          statusEl.textContent = '搜索索引加载失败，请刷新重试。';
+        });
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var initQ = params.get('q') || '';
+      if (input) input.value = initQ;
+      render(initQ);
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var q = input ? input.value : '';
+          var url = new URL(window.location.href);
+          if (q.trim()) url.searchParams.set('q', q.trim());
+          else url.searchParams.delete('q');
+          window.history.replaceState({}, '', url.toString());
+          render(q);
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          if (input) input.value = '';
+          var url = new URL(window.location.href);
+          url.searchParams.delete('q');
+          window.history.replaceState({}, '', url.toString());
+          render('');
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

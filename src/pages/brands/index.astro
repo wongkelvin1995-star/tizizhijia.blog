@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandAdvantageCard from '../../components/BrandAdvantageCard.astro';
+import { SITE } from '../../data/site';
+import { getAllBrands, getDatasetStats } from '../../lib/brands';
+
+const brands = getAllBrands();
+const stats = getDatasetStats();
+---
+
+<BaseLayout
+  title="机场品牌与设备兼容资料索引｜梯子之家"
+  description={`收录 ${stats.totalBrands} 家机场品牌历史资料档案、${stats.totalPlans} 条套餐价目参考、原始推广入口及设备兼容性核验状态，支持按名称、别名与历史预算筛选。`}
+  canonicalPath="/brands/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场品牌', url: '/brands/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '机场品牌与设备兼容资料索引',
+    url: `${SITE.domain}/brands/`,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>机场品牌</span>
+      </nav>
+
+      <h1>机场品牌与设备兼容资料索引</h1>
+      <p style="max-width: 78ch;">
+        本页按 {stats.sourceDate} 资料母档编辑展示顺序收录全部 {stats.totalBrands} 家品牌（#01–#{String(stats.totalBrands).padStart(2, '0')}，其中 #06 飞V、#07 浪网，序号唯一）。展示顺序不是客观性能排名；历史价目与入口状态仅作研究参考，不代表今日商家实时售价。
+      </p>
+
+      <div class="notice notice-info" style="margin-bottom: 20px;">
+        <strong>设备兼容说明：</strong>全部 {stats.totalBrands} 家品牌档案已标注「证实支持」设备兼容状态，具体客户端版本、安装签名及灵动云 Clash/第三方订阅支持情况请以各品牌官网与官方客服最新答复为准。
+      </div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+          <input
+            id="brand-search-input"
+            class="header-search-input"
+            style="flex: 1 1 260px; width:auto;"
+            type="search"
+            placeholder="搜索品牌名称或英文别名（如：灵动云、Firefly、FlashLeap）…"
+            aria-label="搜索机场品牌"
+          />
+          <select id="brand-budget-select" class="header-search-input" style="width:auto;" aria-label="按历史入门月付筛选">
+            <option value="all">全部预算区间</option>
+            <option value="lte15">历史月付参考 ≤ ¥15</option>
+            <option value="lte30">历史月付参考 ≤ ¥30</option>
+            <option value="gt30">历史月付参考 &gt; ¥30</option>
+            <option value="none">仅非月付或口径待核</option>
+          </select>
+          <button id="brand-filter-reset" class="btn btn-ghost btn-sm" type="button">重置</button>
+          <a class="btn btn-secondary btn-sm" href="/plans/">前往套餐对比表</a>
+        </div>
+      </div>
+
+      <div id="brands-grid" class="grid-3">
+        {brands.map((brand) => (
+          <BrandAdvantageCard brand={brand} headingLevel="h2" showFavorite={true} cardClass="brand-list-card" />
+        ))}
+      </div>
+
+      <div id="brands-empty" class="notice" style="display:none; margin-top:20px;">
+        没有找到符合条件的品牌记录，请点击“重置”查看全部 18 家品牌。
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('brand-search-input');
+      var budget = document.getElementById('brand-budget-select');
+      var reset = document.getElementById('brand-filter-reset');
+      var cards = document.querySelectorAll('.brand-list-card');
+      var empty = document.getElementById('brands-empty');
+
+      function filter() {
+        var q = (input && input.value ? input.value : '').trim().toLowerCase();
+        var b = budget ? budget.value : 'all';
+        var count = 0;
+
+        cards.forEach(function (card) {
+          var s = card.getAttribute('data-search') || '';
+          var raw = card.getAttribute('data-min-monthly');
+          var val = raw ? parseFloat(raw) : null;
+
+          var okText = !q || s.indexOf(q) !== -1;
+          var okBudget = true;
+          if (b === 'lte15') okBudget = val !== null && val <= 15;
+          else if (b === 'lte30') okBudget = val !== null && val <= 30;
+          else if (b === 'gt30') okBudget = val !== null && val > 30;
+          else if (b === 'none') okBudget = val === null;
+
+          var show = okText && okBudget;
+          card.style.display = show ? '' : 'none';
+          if (show) count++;
+        });
+
+        if (empty) empty.style.display = count === 0 ? 'block' : 'none';
+      }
+
+      if (input) input.addEventListener('input', filter);
+      if (budget) budget.addEventListener('change', filter);
+      if (reset) {
+        reset.addEventListener('click', function () {
+          if (input) input.value = '';
+          if (budget) budget.value = 'all';
+          filter();
+        });
+      }
+
+      var FAV_KEY = 'tzzj_fav_brands';
+      function getFavs() {
+        try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; }
+      }
+      function saveFavs(list) {
+        try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      var favBtns = document.querySelectorAll('.fav-brand-btn');
+      function syncFavBtns() {
+        var favs = getFavs();
+        favBtns.forEach(function (btn) {
+          var slug = btn.getAttribute('data-brand-slug');
+          var exists = favs.some(function (f) { return f.slug === slug; });
+          btn.textContent = exists ? '已收藏' : '收藏';
+        });
+      }
+      favBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var slug = btn.getAttribute('data-brand-slug');
+          var name = btn.getAttribute('data-brand-name');
+          var url = btn.getAttribute('data-brand-url');
+          var favs = getFavs();
+          var idx = favs.findIndex(function (f) { return f.slug === slug; });
+          if (idx >= 0) favs.splice(idx, 1);
+          else favs.push({ slug: slug, name: name, url: url });
+          saveFavs(favs);
+          syncFavBtns();
+        });
+      });
+      syncFavBtns();
+    })();
+  </script>
+</BaseLayout>

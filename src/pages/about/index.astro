@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+---
+
+<BaseLayout
+  title="关于梯子之家：网站定位与编辑团队｜梯子之家"
+  description="了解梯子之家（tizizhijia.blog）的内容定位、Device ONE 全平台设备服务体系以及与各机场品牌的关系边界。"
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于本站', url: '/about/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>关于本站</span>
+      </nav>
+      <article class="card">
+        <h1>关于梯子之家（Ladder Home）</h1>
+        <p>{SITE.intro}</p>
+        <h2>我们的内容边界</h2>
+        <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px;">
+          <li><strong>非官方服务商：</strong>本站不运营任何机场节点、不销售订阅套餐、也不代收任何服务费用。</li>
+          <li><strong>资料真实性优先：</strong>所有品牌历史价目、入口状态均标注来源档案与检索日期（2026-11-27），未证实的设备兼容项不作猜测性保证。</li>
+          <li><strong>聚焦设备与家庭场景：</strong>围绕 Windows、macOS、Android、iOS/iPadOS、路由器与多设备规则提供可操作核验指南。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

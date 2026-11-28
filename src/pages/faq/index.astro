@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { CORE_FAQS } from '../../data/content';
+---
+
+<BaseLayout
+  title="梯子之家常见问题 FAQ：设备兼容、套餐计费与安全核验｜梯子之家"
+  description="汇总 15 个核心常见问题：机场与 VPN 区别、Windows/Mac/Android/iOS 客户端条件、家庭多设备限制、流量估算与推广披露。"
+  canonicalPath="/faq/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '常见问题', url: '/faq/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: '梯子之家常见问题',
+    url: `${SITE.domain}/faq/`,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>常见问题</span>
+      </nav>
+
+      <h1>梯子之家常见问题中心（15 问）</h1>
+      <p style="max-width:76ch;">
+        每项回答均基于已核实资料编写，明确标注适用条件并提供进一步查阅入口；不提供脱离事实的服务可用性承诺。
+      </p>
+
+      <div class="faq-list" style="margin-top:24px;">
+        {CORE_FAQS.map((faq) => (
+          <details class="faq-item" open>
+            <summary>{faq.question}</summary>
+            <p style="margin-bottom:8px;">{faq.answer}</p>
+            <p style="font-size:0.875rem; color:var(--warn); margin-bottom:8px;">适用条件：{faq.condition}</p>
+            <a style="font-size:0.875rem; font-weight:600;" href={faq.relatedHref}>前往：{faq.relatedLabel} →</a>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

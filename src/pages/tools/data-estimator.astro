@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { DEFAULT_ACTIVITIES } from '../../lib/estimator';
+---
+
+<BaseLayout
+  title="家庭多设备月流量估算器：场景时长与余量模型｜梯子之家"
+  description="可交互家庭多设备月流量计算工具，按日常浏览、学习、视频会议、高清视频与 AI 工具使用时长及设备数计算低/中/高需求区间。"
+  canonicalPath="/tools/data-estimator/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐研究', url: '/plans/' },
+    { name: '家庭流量估算器', url: '/tools/data-estimator/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '家庭多设备月流量估算器',
+    applicationCategory: 'UtilityApplication',
+    operatingSystem: 'All',
+    url: `${SITE.domain}/tools/data-estimator/`,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/plans/">套餐研究</a><span>/</span>
+        <span>家庭流量估算器</span>
+      </nav>
+
+      <h1>家庭多设备月流量估算器</h1>
+      <p style="max-width:78ch;">
+        输入各项网络活动的每日时长、活跃设备数、每小时估算 GB 与每月天数，另可添加固定大文件下载量及 0%–30% 安全余量。默认数值为演示假设，请按自身家庭情况调整。
+      </p>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>活动场景</th>
+                <th>每日时长 (h)</th>
+                <th>活跃设备数 (台)</th>
+                <th>每小时估算 (GB)</th>
+                <th>每月天数 (天)</th>
+                <th>单项月流量</th>
+              </tr>
+            </thead>
+            <tbody id="est-rows">
+              {DEFAULT_ACTIVITIES.map((act) => (
+                <tr data-act-id={act.id}>
+                  <td style="font-weight:700;">{act.label}</td>
+                  <td><input class="header-search-input est-hours" style="width:90px;" type="number" min="0" max="24" step="0.5" value={act.hoursPerDay} aria-label={`${act.label} 每日时长`} /></td>
+                  <td><input class="header-search-input est-devices" style="width:80px;" type="number" min="0" max="50" step="1" value={act.devices} aria-label={`${act.label} 设备数`} /></td>
+                  <td><input class="header-search-input est-gbph" style="width:95px;" type="number" min="0" max="50" step="0.05" value={act.gbPerHour} aria-label={`${act.label} 每小时GB`} /></td>
+                  <td><input class="header-search-input est-days" style="width:80px;" type="number" min="0" max="31" step="1" value={act.daysPerMonth} aria-label={`${act.label} 每月天数`} /></td>
+                  <td class="est-row-total" style="font-weight:700; color:var(--blue);">0 GB</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2 grid-mobile-1" style="margin-top:20px;">
+          <label style="display:grid; gap:6px; font-weight:600; font-size:0.9375rem;">
+            固定大文件下载（系统更新、镜像、课程包等 GB/月）
+            <input id="est-fixed" class="header-search-input" style="width:100%;" type="number" min="0" max="5000" step="5" value="15" />
+          </label>
+          <label style="display:grid; gap:6px; font-weight:600; font-size:0.9375rem;">
+            安全余量比例（0% – 30%）
+            <input id="est-margin" class="header-search-input" style="width:100%;" type="number" min="0" max="30" step="5" value="20" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge badge-neutral">保守低假设（0.85×）</span>
+          <div style="font-size:1.75rem; font-weight:800; margin-top:8px;" id="res-low">0 GB</div>
+          <p style="font-size:0.875rem; margin-bottom:0;">适合部分时段设备闲置或画质下调的场景。</p>
+        </div>
+        <div class="card" style="border-color:var(--blue);">
+          <span class="badge badge-blue">推荐预算中位（含余量）</span>
+          <div style="font-size:2rem; font-weight:800; color:var(--blue); margin-top:8px;" id="res-mid">0 GB</div>
+          <p style="font-size:0.875rem; margin-bottom:0;">基础汇总 <span id="res-base">0</span> GB + 设定余量。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-warn">峰值高假设（含突发）</span>
+          <div style="font-size:1.75rem; font-weight:800; color:var(--warn); margin-top:8px;" id="res-high">0 GB</div>
+          <p style="font-size:0.875rem; margin-bottom:0;">应对多人假期高清视频或系统大版本更新。</p>
+        </div>
+      </div>
+
+      <div class="notice notice-info" style="margin-top:24px;">
+        <strong>计算边界说明：</strong>本估算器依据透明数学公式计算，不代表实际测速或任何品牌的推荐结论。若家庭中多人共享同一活动（例如共同观看同一台电视），请勿按手机数量重复计入设备数。
+        <a href="/plans/">返回套餐对比表 →</a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var rows = document.querySelectorAll('#est-rows tr');
+      var fixedEl = document.getElementById('est-fixed');
+      var marginEl = document.getElementById('est-margin');
+      var baseOut = document.getElementById('res-base');
+      var lowOut = document.getElementById('res-low');
+      var midOut = document.getElementById('res-mid');
+      var highOut = document.getElementById('res-high');
+
+      function clamp(v, min, max) {
+        var n = parseFloat(v);
+        if (!isFinite(n) || n < min) return min;
+        return Math.min(n, max);
+      }
+
+      function compute() {
+        var sum = 0;
+        rows.forEach(function (tr) {
+          var h = clamp(tr.querySelector('.est-hours').value, 0, 24);
+          var d = Math.floor(clamp(tr.querySelector('.est-devices').value, 0, 50));
+          var g = clamp(tr.querySelector('.est-gbph').value, 0, 50);
+          var days = Math.floor(clamp(tr.querySelector('.est-days').value, 0, 31));
+          var rowTotal = h * d * g * days;
+          sum += rowTotal;
+          tr.querySelector('.est-row-total').textContent = rowTotal.toFixed(1) + ' GB';
+        });
+
+        var fixed = clamp(fixedEl.value, 0, 5000);
+        var margin = clamp(marginEl.value, 0, 30);
+        var base = sum + fixed;
+
+        if (baseOut) baseOut.textContent = base.toFixed(1);
+        if (lowOut) lowOut.textContent = (base * 0.85).toFixed(1) + ' GB';
+        if (midOut) midOut.textContent = (base * (1 + margin / 100)).toFixed(1) + ' GB';
+        if (highOut) highOut.textContent = (base * (1.25 + margin / 100)).toFixed(1) + ' GB';
+      }
+
+      document.querySelectorAll('#est-rows input, #est-fixed, #est-margin').forEach(function (inp) {
+        inp.addEventListener('input', compute);
+      });
+      compute();
+    })();
+  </script>
+</BaseLayout>

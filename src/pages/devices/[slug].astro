@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { DEVICE_GUIDES, type DeviceGuideMeta } from '../../data/devices';
+import { getAllBrands } from '../../lib/brands';
+
+export function getStaticPaths() {
+  return DEVICE_GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: DeviceGuideMeta;
+}
+
+const { guide } = Astro.props;
+const brands = getAllBrands();
+const relatedBrands = brands.slice(0, 8);
+---
+
+<BaseLayout
+  title={`${guide.shortTitle}｜梯子之家`}
+  description={guide.summary}
+  canonicalPath={guide.url}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '设备指南', url: '/devices/' },
+    { name: guide.name, url: guide.url },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.shortTitle,
+    datePublished: SITE.publishedDate,
+    dateModified: guide.updatedAt,
+    author: { '@type': 'Organization', name: SITE.author },
+    mainEntityOfPage: `${SITE.domain}${guide.url}`,
+  }}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/devices/">设备指南</a><span>/</span>
+        <span>{guide.name}</span>
+      </nav>
+
+      <!-- 1. 设备使用介绍 -->
+      <div class="card" style="margin-bottom:24px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-mint">{guide.icon} {guide.badgeLabel}</span>
+          <span class="badge badge-neutral">更新日期：{guide.updatedAt}</span>
+        </div>
+        <h1>{guide.shortTitle}</h1>
+        <p style="font-size:1.05rem; line-height:1.7;">{guide.summary}</p>
+        <p style="font-size:0.875rem; margin-bottom:0; color:var(--muted);">
+          编辑：{SITE.author} · 同步 <a href="/brands/">{brands.length} 家机场品牌资料</a> · <a href="/devices/#brand-device-compat">按平台查询品牌兼容性 →</a>
+        </p>
+      </div>
+
+      <!-- 2 & 3. 系统兼容条件 + 客户端选择建议 -->
+      <div class="grid-2 grid-mobile-1" style="margin-bottom:24px;">
+        <section class="card">
+          <h2>系统兼容条件与硬件架构</h2>
+          <p>{guide.systemRequirements}</p>
+          <h3>处理器与系统架构提示</h3>
+          <p>{guide.architectureNotes}</p>
+          <h3>使用前关键核验项</h3>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:0;">
+            {guide.keyChecks.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>客户端选择建议</h2>
+          <div style="display:grid; gap:12px;">
+            {guide.recommendedClients.map((c) => (
+              <div style="padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--bg);">
+                <a href={c.href} style="font-weight:700; display:block; margin-bottom:4px;">{c.name} →</a>
+                <span style="font-size:0.875rem; color:var(--muted);">{c.note}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <!-- 4 & 5. 官方软件获取渠道 + 安装及基础使用说明 -->
+      <div class="grid-2 grid-mobile-1" id="install-guide" style="margin-bottom:24px;">
+        <section class="card">
+          <h2>官方软件获取渠道</h2>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:12px;">
+            {guide.officialChannels.map((ch) => (
+              <li>{ch}</li>
+            ))}
+          </ul>
+          <a class="btn btn-secondary btn-sm" href="/clients/">前往 2026 客户端下载中心核对来源 →</a>
+        </section>
+
+        <section class="card">
+          <h2>安装与基础使用说明</h2>
+          <ol style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:0;">
+            {guide.installSteps.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <!-- 6 & 7. 权限及网络安全注意事项 + 常见连接问题 -->
+      <div class="grid-2 grid-mobile-1" style="margin-bottom:24px;">
+        <section class="card">
+          <h2>权限与网络安全注意事项</h2>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:0;">
+            {guide.securityNotes.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>常见连接问题与排查方向</h2>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:14px;">
+            {guide.commonIssues.map((issue) => (
+              <li>{issue}</li>
+            ))}
+          </ul>
+          <a class="btn btn-primary btn-sm" href="/guides/troubleshooting/">查看通用五步故障排查</a>
+        </section>
+      </div>
+
+      <!-- 8 & 9. 多设备使用建议 + 套餐流量需求分析 -->
+      <div class="grid-2 grid-mobile-1" style="margin-bottom:24px;">
+        <section class="card">
+          <h2>多设备使用建议</h2>
+          <p set:html={guide.multiDeviceAdvice} />
+        </section>
+
+        <section class="card">
+          <h2>套餐流量需求分析</h2>
+          <p set:html={guide.trafficAnalysis} />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-secondary btn-sm" href="/scenarios/">使用流量预算计算器</a>
+            <a class="btn btn-ghost btn-sm" href="/plans/">对比 {brands.length} 家品牌套餐</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- 10. 相关品牌资料入口 -->
+      <section class="card" style="margin-bottom:24px;">
+        <h2>{guide.name} 兼容品牌资料入口</h2>
+        <p style="font-size:0.9rem; color:var(--muted);">
+          以下为按编辑顺序展示的部分品牌档案，实际兼容性请以各品牌详情页记载与官方客服答复为准（灵动云 Clash 及第三方订阅需咨询官方客服）。
+        </p>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>{guide.name} 记录状态</th>
+                <th>客户端与条款线索</th>
+                <th>档案入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {relatedBrands.map((b) => {
+                const entry = b.deviceSupport[guide.brandFilterKey];
+                return (
+                  <tr>
+                    <td style="font-weight:700;">#{String(b.displayOrder).padStart(2, '0')} {b.name}</td>
+                    <td>{entry.statusText}</td>
+                    <td>{b.slug === 'lingdong' ? '官方客户端；Clash 及第三方订阅请咨询灵动云官方客服' : entry.clientCondition}</td>
+                    <td><a href={b.url}>查看品牌档案 →</a></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11 & 12. 常见问题 FAQ + 资料来源与更新日期 -->
+      <section class="card" id="device-faq" style="margin-bottom:24px;">
+        <h2>{guide.name} 常见问题 FAQ</h2>
+        <div class="faq-list" style="margin-top:12px;">
+          {guide.faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>{faq.question}</summary>
+              <div class="faq-body">
+                <p style="margin:0;">{faq.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>资料来源与更新记录</h3>
+        <ul style="padding-left:20px; color:var(--muted); margin-bottom:8px;">
+          {guide.sources.map((src) => (
+            <li>{src}</li>
+          ))}
+        </ul>
+        <p style="margin:0; font-size:0.85rem; color:var(--muted);">最近更新日期：{guide.updatedAt}</p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

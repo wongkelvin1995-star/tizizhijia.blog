@@ -1,0 +1,384 @@
+---
+import type { BrandRecord } from '../lib/brands';
+
+interface Props {
+  brand: BrandRecord;
+  headingLevel?: 'h2' | 'h3';
+  showFavorite?: boolean;
+  cardClass?: string;
+}
+
+const { brand, headingLevel = 'h3', showFavorite = false, cardClass = '' } = Astro.props;
+const orderLabel = String(brand.displayOrder).padStart(2, '0');
+const formatPrice = (val: number) => (Number.isInteger(val) ? String(val) : String(Number(val.toFixed(2))));
+const monthlyDisplay =
+  brand.minMonthlyPrice !== null
+    ? `¥${formatPrice(brand.minMonthlyPrice)}/月起`
+    : brand.minAnnualPrice !== null
+      ? `¥${formatPrice(brand.minAnnualPrice)}/年起`
+      : '请咨询客服';
+---
+
+<article
+  class={`bacard ${cardClass}`}
+  data-name={`${brand.name} ${brand.englishName} ${brand.aliases.join(' ')}`.toLowerCase()}
+  data-search={`${brand.name} ${brand.englishName} ${brand.aliases.join(' ')}`.toLowerCase()}
+  data-min-monthly={brand.minMonthlyPrice ?? ''}
+>
+  <!-- 顶部栏：简化品牌展示序号 + 品牌核心定位 -->
+  <div class="bacard-top">
+    <span class="bacard-order">品牌展示 #{orderLabel}</span>
+    <span class="bacard-pos">{brand.positioning}</span>
+  </div>
+
+  <!-- 品牌中英文名称 -->
+  <div class="bacard-header">
+    {headingLevel === 'h2' ? (
+      <h2 class="bacard-name">
+        <a href={brand.url}>{brand.name}</a>
+      </h2>
+    ) : (
+      <h3 class="bacard-name">
+        <a href={brand.url}>{brand.name}</a>
+      </h3>
+    )}
+    <p class="bacard-en">{brand.englishName}</p>
+  </div>
+
+  <!-- 品牌特色介绍 -->
+  <p class="bacard-intro">{brand.cardIntro}</p>
+
+  <!-- 浅蓝渐变价格区域 + 大字号蓝色价格 -->
+  <div class="bacard-price-box">
+    <div class="bacard-price-label-row">
+      <span class="bacard-price-label">历史月付参考价格</span>
+      <span class="bacard-traffic-pill">对应流量：{brand.monthlyTraffic}</span>
+    </div>
+    <div class="bacard-price-main">
+      <strong class="bacard-price-num">{monthlyDisplay}</strong>
+      {brand.minAnnualPrice !== null && (
+        <span class="bacard-annual-text">
+          历史年付参考价格：<strong>¥{formatPrice(brand.minAnnualPrice)}/年</strong>
+        </span>
+      )}
+    </div>
+  </div>
+
+  <!-- 核心优势（4-5项，绿色对勾图标） -->
+  <div class="bacard-adv-wrap">
+    <span class="bacard-section-label">核心优势</span>
+    <ul class="bacard-adv-list">
+      {brand.coreAdvantages.map((adv) => (
+        <li>
+          <span class="bacard-check" aria-hidden="true">✓</span>
+          <span>{adv}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- 客户端支持说明（灵动云引导官方客服） -->
+  <p class="bacard-client-note">{brand.clientSupportNote}</p>
+
+  <!-- 浅蓝色适合人群标签 -->
+  <div class="bacard-audience">
+    <span class="bacard-audience-pill">适合人群：{brand.suitableUsers}</span>
+  </div>
+
+  <!-- 底部操作按钮 -->
+  <div class="bacard-footer">
+    <div class="bacard-actions">
+      <a class="btn btn-primary btn-sm bacard-btn-detail" href={brand.url}>品牌详情</a>
+      <a
+        class="btn btn-secondary btn-sm bacard-btn-buy"
+        href={brand.affiliateUrl}
+        target="_blank"
+        rel="sponsored nofollow noopener"
+        title="含商业推广披露：以品牌官网最新公布价格与条款为准"
+      >
+        购买入口
+      </a>
+      {showFavorite && (
+        <button
+          class="btn btn-ghost btn-sm fav-brand-btn bacard-btn-fav"
+          type="button"
+          data-brand-slug={brand.slug}
+          data-brand-name={brand.name}
+          data-brand-url={brand.url}
+        >
+          ☆ 收藏
+        </button>
+      )}
+    </div>
+    <p class="bacard-disclosure">含推广披露 · 历史参考价非实时报价</p>
+  </div>
+</article>
+
+<style>
+  .bacard {
+    background: #FFFFFF;
+    border: 1px solid #D7E5FA;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 24px -12px rgba(30, 84, 215, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    min-width: 0;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .bacard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px -12px rgba(30, 84, 215, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06);
+    border-color: #93B8FF;
+  }
+
+  .bacard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bacard-order {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #EEF5FF;
+    color: #1E54D7;
+    border: 1px solid #D2E2FC;
+  }
+
+  .bacard-pos {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .bacard-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bacard-name {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .bacard-name a {
+    color: #0F2957;
+    text-decoration: none;
+  }
+
+  .bacard-name a:hover {
+    color: #1E54D7;
+    text-decoration: underline;
+  }
+
+  .bacard-en {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #64748B;
+    font-weight: 500;
+  }
+
+  .bacard-intro {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.6;
+    color: #475569;
+  }
+
+  .bacard-price-box {
+    background: linear-gradient(135deg, #EEF5FF 0%, #DFECFF 100%);
+    border: 1px solid #C5DCFC;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bacard-price-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bacard-price-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #1A4BB8;
+  }
+
+  .bacard-traffic-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #1E3A6D;
+    border: 1px solid #C8DDFC;
+  }
+
+  .bacard-price-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bacard-price-num {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #1E54D7;
+    line-height: 1.15;
+  }
+
+  .bacard-annual-text {
+    font-size: 0.78rem;
+    color: #334E7B;
+  }
+
+  .bacard-adv-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bacard-section-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .bacard-adv-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 5px;
+  }
+
+  .bacard-adv-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #334155;
+  }
+
+  .bacard-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    background: #DCFCE7;
+    color: #059669;
+    font-size: 0.7rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bacard-client-note {
+    margin: 0;
+    font-size: 0.79rem;
+    line-height: 1.5;
+    color: #1E40AF;
+    background: #F4F8FF;
+    border: 1px solid #DCE8FA;
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+
+  .bacard-audience {
+    margin-top: auto;
+  }
+
+  .bacard-audience-pill {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #EBF3FF;
+    color: #1A4BB8;
+    border: 1px solid #CFE0FF;
+  }
+
+  .bacard-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 4px;
+  }
+
+  .bacard-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .bacard-btn-detail {
+    flex: 1.1;
+    min-height: 40px;
+    background: #1E54D7;
+    border-color: #1E54D7;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .bacard-btn-detail:hover {
+    background: #1744B5;
+  }
+
+  .bacard-btn-buy {
+    flex: 1;
+    min-height: 40px;
+    background: #FFFFFF;
+    color: #1E54D7;
+    border: 1px solid #C5DAFC;
+    white-space: nowrap;
+  }
+
+  .bacard-btn-buy:hover {
+    background: #EEF5FF;
+    border-color: #1E54D7;
+  }
+
+  .bacard-btn-fav {
+    min-height: 40px;
+    white-space: nowrap;
+  }
+
+  .bacard-disclosure {
+    margin: 0;
+    font-size: 0.71rem;
+    color: #64748B;
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .bacard {
+      padding: 18px 16px;
+    }
+  }
+</style>

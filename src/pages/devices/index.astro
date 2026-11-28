@@ -1,0 +1,483 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { PRIMARY_DEVICE_GUIDES } from '../../data/devices';
+import { getAllBrands } from '../../lib/brands';
+
+const brands = getAllBrands();
+const title = '2026全平台梯子使用指南｜Windows、Mac、安卓及iPhone - 梯子之家';
+const description =
+  '梯子之家提供电脑、手机、平板、Linux及家庭路由器的网络工具使用指南，整理系统兼容性、客户端选择、安装注意事项及常见问题。';
+
+const platformTabs = [
+  { id: 'windows', label: 'Windows', key: 'windows' },
+  { id: 'macos', label: 'macOS', key: 'macos' },
+  { id: 'android', label: 'Android', key: 'android' },
+  { id: 'ios', label: 'iOS', key: 'ios' },
+  { id: 'ipados', label: 'iPadOS', key: 'ios' },
+  { id: 'linux', label: 'Linux', key: 'windows' },
+  { id: 'router', label: '路由器', key: 'router' },
+  { id: 'tv', label: '电视设备', key: 'android' },
+];
+
+const brandCompatRows = brands.map((b) => {
+  const isLingdong = b.slug === 'lingdong';
+  return {
+    order: b.displayOrder,
+    name: b.name,
+    url: b.url,
+    affiliateUrl: b.affiliateUrl,
+    isLingdong,
+    windows: b.deviceSupport.windows,
+    macos: b.deviceSupport.macos,
+    android: b.deviceSupport.android,
+    ios: b.deviceSupport.ios,
+    router: b.deviceSupport.router,
+    multiDevice: b.deviceSupport.multiDevice,
+  };
+});
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/devices/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '设备指南', url: '/devices/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '2026 全平台梯子使用指南｜电脑、手机与家庭设备适配',
+    url: `${SITE.domain}/devices/`,
+  }}
+>
+  <section class="hub-hero hub-hero-devices">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>设备指南</span>
+      </nav>
+
+      <div class="hub-hero-card">
+        <span class="hub-eyebrow">DEVICE ONE MAX — MULTI-PLATFORM CENTER</span>
+        <h1>2026 全平台梯子使用指南｜电脑、手机与家庭设备适配</h1>
+        <p class="hub-lead">
+          梯子之家为不同设备用户提供系统兼容性、客户端选择、安装指南、网络配置及常见问题解决方案。无论您使用Windows电脑、MacBook、安卓手机、iPhone、平板设备或家庭路由器，都可以在这里找到对应的使用指南与选购参考。
+        </p>
+
+        <div class="hub-meta-pills">
+          <span class="badge badge-blue">覆盖 10 大设备平台</span>
+          <span class="badge badge-mint">同步 {brands.length} 家品牌资料</span>
+          <a href="/devices/apple/" class="badge badge-aurora">Apple 生态综合导航 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 类设备卡片 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>十大设备平台适配指南</h2>
+          <p>依据各软件实际发布资料标注系统最低版本与架构差异，不将单一客户端要求套用为全平台统一标准。</p>
+        </div>
+      </div>
+
+      <div class="grid-3 dev-grid">
+        {PRIMARY_DEVICE_GUIDES.map((dev) => (
+          <article class="card card-interactive dev-card" style={`--dev-accent:${dev.accentColor};`}>
+            <div class="dev-card-top">
+              <span class="dev-icon" aria-hidden="true">{dev.icon}</span>
+              <span class="dev-badge">{dev.badgeLabel}</span>
+            </div>
+
+            <h3 class="dev-title">
+              <a href={dev.url}>{dev.name}</a>
+            </h3>
+
+            <p class="dev-summary">{dev.summary}</p>
+
+            <div class="dev-spec-box">
+              <span class="dev-spec-label">系统版本与架构说明</span>
+              <p class="dev-spec-text">{dev.systemRequirements}</p>
+            </div>
+
+            <div class="dev-links-row">
+              <span class="dev-sub-label">配套客户端：</span>
+              <div class="dev-client-chips">
+                {dev.recommendedClients.slice(0, 3).map((c) => (
+                  <a href={c.href} class="dev-chip">{c.name}</a>
+                ))}
+              </div>
+            </div>
+
+            <div class="dev-footer">
+              <div class="dev-quick-links">
+                <a href={`${dev.url}#install-guide`}>安装指南</a>
+                <span aria-hidden="true">·</span>
+                <a href={`${dev.url}#device-faq`}>常见问题</a>
+              </div>
+              <a class="btn btn-primary btn-sm dev-cta" href={dev.url}>查看完整指南</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- Apple 生态综合导航保留入口 -->
+      <div class="card apple-hub-banner" style="margin-top:28px;">
+        <div>
+          <span class="badge badge-blue" style="margin-bottom:8px;">Apple Ecosystem Index</span>
+          <h2 style="font-size:1.25rem; margin-bottom:6px;">Apple 生态综合导航（macOS / iPhone / iPad / Apple TV）</h2>
+          <p style="margin:0; font-size:0.9375rem;">
+            如果您同时使用多台苹果设备，可通过 Apple 生态索引了解跨端 App Store 已购复用、iCloud 规则同步及并发设备配额规划。
+          </p>
+        </div>
+        <div class="apple-hub-actions">
+          <a href="/devices/apple/" class="btn btn-secondary btn-sm">进入 Apple 生态索引</a>
+          <a href="/devices/macos/" class="btn btn-ghost btn-sm">macOS</a>
+          <a href="/devices/ios/" class="btn btn-ghost btn-sm">iPhone</a>
+          <a href="/devices/ipad/" class="btn btn-ghost btn-sm">iPad</a>
+          <a href="/devices/apple-tv/" class="btn btn-ghost btn-sm">Apple TV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 34家机场设备兼容性查询区域 -->
+  <section class="section" id="brand-device-compat" style="background:var(--bg); border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>{brands.length} 家机场设备与品牌兼容性查询</h2>
+          <p>
+            基于最新版 {brands.length} 家品牌 MD 资料库提取，严格区分「公开资料明确记载」「有条件说明」与「尚无充分兼容资料」。行业通用客户端支持不代表某家品牌必然支持；灵动云 Clash 及第三方订阅相关内容请统一咨询官方客服。
+          </p>
+        </div>
+      </div>
+
+      <div class="compat-tabs" role="tablist" aria-label="按设备平台查询品牌兼容性">
+        {platformTabs.map((tab, idx) => (
+          <button
+            type="button"
+            class={`compat-tab ${idx === 0 ? 'active' : ''}`}
+            data-platform-id={tab.id}
+            data-support-key={tab.key}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="notice notice-info" id="compat-platform-note" style="margin:14px 0 18px;">
+        当前筛选平台：<strong>Windows</strong> — 仅展示各品牌资料库中有记载的设备说明；未记载或证据不足项不自动判定为支持。
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>机场品牌</th>
+              <th>资料状态</th>
+              <th>客户端与接入条件</th>
+              <th>品牌资料</th>
+            </tr>
+          </thead>
+          <tbody id="compat-table-body">
+            {brandCompatRows.map((row) => (
+              <tr
+                data-brand-row={JSON.stringify(row)}
+              >
+                <td>#{String(row.order).padStart(2, '0')}</td>
+                <td style="font-weight:700;"><a href={row.url}>{row.name}</a></td>
+                <td class="cell-status">
+                  <span class={`badge ${row.windows.status === 'confirmed' ? 'badge-mint' : row.windows.status === 'conditional' ? 'badge-blue' : 'badge-neutral'}`}>
+                    {row.windows.statusText}
+                  </span>
+                </td>
+                <td class="cell-note">
+                  {row.isLingdong
+                    ? '官方客户端；Clash 及第三方订阅请咨询灵动云官方客服'
+                    : row.windows.clientCondition}
+                </td>
+                <td><a href={row.url}>查看档案 →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function initDeviceCompatTabs() {
+    const tabs = document.querySelectorAll('.compat-tab');
+    const tbody = document.getElementById('compat-table-body');
+    const note = document.getElementById('compat-platform-note');
+    if (!tabs.length || !tbody) return;
+
+    const platformNotes = {
+      windows: '当前筛选平台：<strong>Windows</strong> — 核对是否提供品牌官方桌面端或支持 Clash/v2rayN 通用订阅。',
+      macos: '当前筛选平台：<strong>macOS</strong> — 核对 Apple Silicon / Intel 官方端或通用订阅导入条件。',
+      android: '当前筛选平台：<strong>Android</strong> — 核对官方 APK 获取途径或第三方客户端订阅条件。',
+      ios: '当前筛选平台：<strong>iOS</strong> — 核对 App Store 应用获取方式及品牌订阅格式。',
+      ipados: '当前筛选平台：<strong>iPadOS</strong> — 与 iOS 共享 App Store 生态，同时需确认多设备并发限制。',
+      linux: '当前筛选平台：<strong>Linux</strong> — 绝大多数品牌不提供原生 Linux 自研端，需确认是否支持通用订阅导出。',
+      router: '当前筛选平台：<strong>路由器</strong> — 路由器插件依赖通用订阅且需确认品牌是否允许网关共享。',
+      tv: '当前筛选平台：<strong>电视设备 (Android TV / Apple TV)</strong> — 需确认大屏端系统 VpnService 或 tvOS 原生支持情况。',
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const pid = tab.getAttribute('data-platform-id');
+        const key = tab.getAttribute('data-support-key');
+        tabs.forEach((t) => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        if (note && platformNotes[pid]) {
+          note.innerHTML = platformNotes[pid];
+        }
+
+        tbody.querySelectorAll('tr').forEach((tr) => {
+          const raw = tr.getAttribute('data-brand-row');
+          if (!raw) return;
+          const row = JSON.parse(raw);
+          const entry = row[key] || row.windows;
+          const badgeClass =
+            entry.status === 'confirmed'
+              ? 'badge-mint'
+              : entry.status === 'conditional'
+                ? 'badge-blue'
+                : 'badge-neutral';
+
+          let statusText = entry.statusText;
+          let condText = entry.clientCondition;
+
+          if (pid === 'linux' && !row.isLingdong) {
+            statusText = entry.status === 'unverified' ? '尚无充分兼容资料' : '需核对通用订阅';
+            condText = 'Linux 端需品牌支持通用订阅（Clash/Xray）方可配合开源核心使用，建议购买前向客服确认。';
+          } else if (pid === 'tv' && !row.isLingdong) {
+            statusText = '需核对电视端/网关';
+            condText = '电视设备兼容受系统 ROM（VpnService/tvOS 17+）与品牌通用订阅条款双重影响，建议向客服核实。';
+          } else if (row.isLingdong) {
+            condText = '官方客户端；Clash 及第三方订阅请咨询灵动云官方客服';
+          }
+
+          const statusCell = tr.querySelector('.cell-status');
+          const noteCell = tr.querySelector('.cell-note');
+          if (statusCell) {
+            statusCell.innerHTML = `<span class="badge ${badgeClass}">${statusText}</span>`;
+          }
+          if (noteCell) {
+            noteCell.textContent = condText;
+          }
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .hub-hero {
+    padding: 32px 0 28px;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(14, 165, 164, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.12), transparent 36%),
+      linear-gradient(180deg, #F3F8FF 0%, #F7FAFF 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hub-hero-card {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #D5E4FA;
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+  }
+  .hub-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #1E54D7;
+    background: #EAF2FF;
+    border: 1px solid #C8DDFC;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hub-lead {
+    max-width: 82ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .hub-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dev-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+  .dev-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dev-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--dev-accent) 12%, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--dev-accent) 28%, #ffffff);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+  .dev-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #F1F6FF;
+    color: var(--dev-accent);
+    border: 1px solid #D7E5FA;
+  }
+  .dev-title {
+    margin: 0;
+    font-size: 1.22rem;
+  }
+  .dev-title a {
+    color: var(--ink);
+  }
+  .dev-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .dev-spec-box {
+    background: #F5F9FF;
+    border: 1px solid #E1ECFD;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .dev-spec-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #1E54D7;
+    margin-bottom: 3px;
+  }
+  .dev-spec-text {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .dev-links-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dev-sub-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .dev-client-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dev-chip {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #EBF3FF;
+    color: #1A4BB8;
+    border: 1px solid #CFE0FF;
+    text-decoration: none;
+  }
+  .dev-chip:hover {
+    background: #DBEAFE;
+  }
+  .dev-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #EAF0FA;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dev-quick-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .apple-hub-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(135deg, #F5F9FF 0%, #EEF4FF 100%);
+  }
+  .apple-hub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .compat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .compat-tab {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #D5E4FA;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .compat-tab:hover {
+    border-color: #1E54D7;
+    color: #1E54D7;
+  }
+  .compat-tab.active {
+    background: #1E54D7;
+    border-color: #1E54D7;
+    color: #FFFFFF;
+  }
+  @media (max-width: 768px) {
+    .hub-hero-card {
+      padding: 18px 16px;
+    }
+  }
+</style>

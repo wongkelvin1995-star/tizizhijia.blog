@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+const updates = [
+  {
+    date: '2026-11-28',
+    tag: '母档资料库升级',
+    status: '已核验',
+    title: '完成 34 家机场品牌核心 MD 资料库（V2.0/V2.2）全量接入',
+    detail: '新增星岛梦、光速云、极连云、光年梯、宇宙云、二猫云、一翻云、边缘节点、可信云、速界、快狸、榴莲云、闪电云、环球云、神行云、云界云等 16 家品牌档案，全站总计 34 家品牌、491 条历史报价记录；同步更新全量指定 AFF 链接与灵动云 Clash 官方客服咨询口径。',
+    source: '34家机场品牌核心MD资料库 V2.0/V2.2（2026-11-28）',
+  },
+  {
+    date: '2026-11-28',
+    tag: '建站与数据导入',
+    status: '已核验',
+    title: '梯子之家（tizizhijia.blog）首批全站架构与 18 家品牌档案上线',
+    detail: '完成 18 家机场品牌、168 条历史套餐价格记录、7 类 Device ONE 设备指南、5 类客户端核验档案、家庭流量估算器及 15 项 FAQ 建设。',
+    source: 'data/source-md/00_资料索引与排名说明.md（2026-11-27）',
+  },
+  {
+    date: '2026-11-27',
+    tag: '资料边界',
+    status: '待购前核对',
+    title: '部分品牌入口抓取受限与设备清单未证实说明',
+    detail: '资料索引提示：4 个入口抓取失败，其余入口多仅显示线路检测或加载页面，未能从可读页面取得完整当期结算表与官方客户端兼容清单，均已在详情页明确标注。',
+    source: '00_资料索引与排名说明.md & 各品牌第04/05/20章',
+  },
+];
+---
+
+<BaseLayout
+  title="品牌服务动态与资料修订记录｜梯子之家"
+  description="记录梯子之家对 18 家品牌资料索引、套餐口径冲突及设备兼容核验状态的真实修订与风险提示。"
+  canonicalPath="/updates/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '服务动态', url: '/updates/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '品牌服务动态与资料修订记录',
+    url: `${SITE.domain}/updates/`,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>服务动态</span>
+      </nav>
+
+      <h1>品牌服务动态与资料修订记录</h1>
+      <p style="max-width:76ch;">
+        仅记录有明确来源与日期的资料变更及风险边界提示，不将未经证实的网络传闻或匿名投诉当作客观事实发布。
+      </p>
+
+      <div style="display:grid; gap:16px; margin-top:24px;">
+        {updates.map((u) => (
+          <article class="card">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <span class="badge badge-blue">{u.date}</span>
+              <span class="badge badge-mint">{u.tag}</span>
+              <span class="badge badge-neutral">{u.status}</span>
+            </div>
+            <h2 style="font-size:1.25rem;">{u.title}</h2>
+            <p>{u.detail}</p>
+            <p style="font-size:0.8125rem; margin-bottom:0;">来源依据：{u.source}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

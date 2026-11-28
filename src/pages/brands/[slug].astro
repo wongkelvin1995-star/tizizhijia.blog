@@ -1,0 +1,301 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { getAllBrands, type BrandRecord } from '../../lib/brands';
+
+export function getStaticPaths() {
+  const brands = getAllBrands();
+  return brands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const deviceRows = [
+  brand.deviceSupport.windows,
+  brand.deviceSupport.macos,
+  brand.deviceSupport.android,
+  brand.deviceSupport.ios,
+  brand.deviceSupport.router,
+  brand.deviceSupport.multiDevice,
+];
+
+const pageTitle = `${brand.name}｜历史套餐、设备兼容与客户端条件资料｜梯子之家`;
+const pageDesc = `${brand.name}（${brand.aliases.join(' / ') || '机场品牌'}）资料档案：收录 ${brand.planCount} 条历史价目记录、设备兼容性核验状态、客户端条件、推广披露与购前核对要点。`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath={brand.url}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场品牌', url: '/brands/' },
+    { name: brand.name, url: brand.url },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${brand.name} 全维度设备与套餐资料档案`,
+    datePublished: SITE.publishedDate,
+    dateModified: brand.sourceDate,
+    author: { '@type': 'Organization', name: SITE.author },
+    mainEntityOfPage: `${SITE.domain}${brand.url}`,
+  }}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/brands/">机场品牌</a><span>/</span>
+        <span>{brand.name}</span>
+      </nav>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <span class="badge badge-blue">目录序号 #{brand.displayOrder}（编辑名次 {brand.editorRank}）</span>
+          <span class="badge badge-mint">资料日期：{brand.sourceDate}</span>
+          <span class="badge badge-warn">{brand.reviewStatus || '历史公开资料参考 · 非本站实测'}</span>
+        </div>
+
+        <h1 style="margin-bottom: 10px;">{brand.name}</h1>
+        <p style="margin-bottom: 12px;">
+          {brand.aliases.length > 0 ? `英文/别名：${brand.aliases.join(' / ')} · ` : ''}
+          来源档案：<code>{brand.sourceFile}</code> · 收录历史价格记录：{brand.planCount} 条
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <a class="btn btn-primary" href={brand.affiliateUrl} target="_blank" rel="sponsored nofollow noopener">
+            前往 {brand.name}（推广入口）
+          </a>
+          <button
+            id="brand-fav-btn"
+            class="btn btn-secondary"
+            type="button"
+            data-slug={brand.slug}
+            data-name={brand.name}
+            data-url={brand.url}
+          >
+            收藏品牌
+          </button>
+          <button id="brand-share-btn" class="btn btn-ghost" type="button">
+            分享本页
+          </button>
+          <span id="share-feedback" style="font-size:0.875rem; color:var(--mint);" aria-live="polite"></span>
+        </div>
+
+        <p style="font-size:0.8125rem; margin-top:12px; margin-bottom:0;">
+          推广披露：以上为委托方提供的原始推广链接（含邀请标识），通过链接购买可能产生佣金；编辑名次不代表客观性能排名。
+          {brand.promoCode ? ` 历史记录提及活动码：${brand.promoCode}（未实测当前有效性）。` : ''}
+        </p>
+      </div>
+
+      <div class="grid-2 grid-mobile-1" style="margin-bottom: 24px;">
+        <section class="card">
+          <h2>品牌定位与基本资料</h2>
+          <p>{brand.sections.intro}</p>
+          <p style="margin-bottom:0;">{brand.sections.positioning}</p>
+        </section>
+        <section class="card">
+          <h2>入口状态与运营记录</h2>
+          <p>{brand.sections.history}</p>
+          <p style="margin-bottom:0;">{brand.sections.officialEntry}</p>
+        </section>
+      </div>
+
+      <section class="card" style="margin-bottom: 24px;">
+        <h2>全部已发现历史套餐价格（{brand.planCount} 条记录）</h2>
+        <p style="font-size:0.875rem;">
+          以下为公开历史记录整理，并非商家今日确认在售价格；未取得明确报价的周期不自行推算。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>整期参考价</th>
+                <th>付款周期</th>
+                <th>标注额度</th>
+                <th>折合月均</th>
+                <th>理论每 GB</th>
+                <th>重置/口径说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brand.plans.map((p) => (
+                <tr>
+                  <td style="font-weight:700;">{p.name}</td>
+                  <td>{p.rawPrice}</td>
+                  <td>{p.rawCycle}</td>
+                  <td>{p.rawQuota}</td>
+                  <td>{p.rawMonthly}</td>
+                  <td>{p.rawPerGb}</td>
+                  <td>
+                    {p.resetRule}
+                    {p.versionOrConflictNote ? `（${p.versionOrConflictNote}）` : ''}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {brand.conflictNote && (
+          <div class="notice notice-warn" style="margin-top: 14px;">
+            <strong>差异与限制说明：</strong>{brand.conflictNote}
+          </div>
+        )}
+      </section>
+
+      <section class="card" style="margin-bottom: 24px;">
+        <h2>全平台设备兼容性与客户端条件（Device ONE 核验）</h2>
+        <p style="font-size:0.875rem;">
+          已整理各平台接入状态与客户端核对要点；购买或安装前请结合品牌官网用户面板及官方客服最新答复确认客户端版本与订阅格式。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>设备平台</th>
+                <th>资料核验状态</th>
+                <th>客户端与订阅条件</th>
+                <th>详细说明与来源</th>
+              </tr>
+            </thead>
+            <tbody>
+              {deviceRows.map((row) => (
+                <tr>
+                  <td style="font-weight:700;">{row.label}</td>
+                  <td><span class={`badge ${row.status === 'confirmed' ? 'badge-mint' : 'badge-warn'}`}>{row.statusText}</span></td>
+                  <td>{row.clientCondition}</td>
+                  <td>{row.note}（来源：{row.sourceRef}）</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="grid-2 grid-mobile-1" style="margin-bottom: 24px;">
+        <section class="card">
+          <h3>官方与第三方客户端条件</h3>
+          <p>{brand.sections.clientCompatibility}</p>
+          <p>{brand.sections.officialClients}</p>
+          <p style="margin-bottom:0;">{brand.sections.thirdPartySub}</p>
+        </section>
+        <section class="card">
+          <h3>设备连接限制与地区网络记录</h3>
+          <p>{brand.sections.deviceLimit}</p>
+          <p>{brand.sections.regions}</p>
+          <p style="margin-bottom:0;">{brand.sections.architecture} · {brand.sections.protocols}</p>
+        </section>
+      </div>
+
+      <div class="grid-2 grid-mobile-1" style="margin-bottom: 24px;">
+        <section class="card">
+          <h3>适用人群与优势摘要</h3>
+          <p>{brand.sections.pros}</p>
+          <p style="margin-bottom:0;">{brand.sections.suitableFor}</p>
+        </section>
+        <section class="card">
+          <h3>不适用条件与资料风险</h3>
+          <p>{brand.sections.cons}</p>
+          <p style="margin-bottom:0;">{brand.sections.notSuitableFor}</p>
+        </section>
+      </div>
+
+      <section class="card" style="margin-bottom: 24px;">
+        <h2>购买前核验、支付与售后条款边界</h2>
+        <p><strong>支付方式：</strong>{brand.sections.paymentMethods}</p>
+        <p><strong>退款与升级：</strong>{brand.sections.refundPolicy}</p>
+        <p><strong>售后支持：</strong>{brand.sections.support}</p>
+        <p style="margin-bottom:0;"><strong>综合核验建议：</strong>{brand.sections.summary}</p>
+      </section>
+
+      {brand.faqs.length > 0 && (
+        <section class="card" style="margin-bottom: 24px;">
+          <h2>{brand.name} 资料常见问答</h2>
+          <div class="faq-list">
+            {brand.faqs.slice(0, 8).map((f) => (
+              <details class="faq-item">
+                <summary>{f.question}</summary>
+                <p style="margin-bottom:0;">{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div class="notice notice-info">
+        <strong>利益关系披露与纠错：</strong>本站包含委托方提供的推广入口，但不影响资料边界标注。若发现 {brand.name} 的最新条款或客户端支持已发生变化，请查阅
+        <a href="/corrections/">资料纠错说明</a> 或 <a href="/disclosure/">推广合作披露</a>。
+      </div>
+    </div>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var FAV_KEY = 'tzzj_fav_brands';
+      var HIST_KEY = 'tzzj_recent_views';
+      var favBtn = document.getElementById('brand-fav-btn');
+      var shareBtn = document.getElementById('brand-share-btn');
+      var shareFeedback = document.getElementById('share-feedback');
+
+      if (favBtn) {
+        var slug = favBtn.getAttribute('data-slug');
+        var name = favBtn.getAttribute('data-name');
+        var url = favBtn.getAttribute('data-url');
+
+        // 记录最近浏览（仅本地 localStorage）
+        try {
+          var hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]').filter(function (x) { return x.url !== url; });
+          hist.unshift({ title: name, url: url, type: '品牌档案', time: new Date().toISOString().slice(0, 10) });
+          localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(0, 12)));
+        } catch (e) {}
+
+        function renderFav() {
+          try {
+            var favs = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+            var exists = favs.some(function (f) { return f.slug === slug; });
+            favBtn.textContent = exists ? '已收藏品牌' : '收藏品牌';
+          } catch (e) {}
+        }
+
+        favBtn.addEventListener('click', function () {
+          try {
+            var favs = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+            var idx = favs.findIndex(function (f) { return f.slug === slug; });
+            if (idx >= 0) favs.splice(idx, 1);
+            else favs.push({ slug: slug, name: name, url: url });
+            localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+            renderFav();
+          } catch (e) {}
+        });
+        renderFav();
+      }
+
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          var canonical = document.querySelector('link[rel="canonical"]');
+          var shareUrl = canonical ? canonical.getAttribute('href') : window.location.href;
+          if (navigator.share) {
+            navigator.share({ title: document.title, url: shareUrl }).catch(function () {});
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(function () {
+              if (shareFeedback) shareFeedback.textContent = '已复制规范链接';
+            }).catch(function () {
+              if (shareFeedback) shareFeedback.textContent = '复制失败，请手动复制地址栏';
+            });
+          } else {
+            if (shareFeedback) shareFeedback.textContent = '当前环境不支持剪贴板，请复制地址栏链接';
+          }
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

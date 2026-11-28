@@ -1,0 +1,478 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { CLIENTS, CLIENT_COMPARISONS } from '../../data/clients';
+
+const title = '梯子客户端下载中心｜Clash、小火箭及全平台客户端 - 梯子之家';
+const description =
+  '整理Clash Verge Rev、Clash Party、Shadowrocket及其他网络客户端的官方获取渠道、系统兼容性、维护信息与使用指南。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/clients/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '客户端资源', url: '/clients/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '2026 梯子客户端下载中心｜Clash、Windows、Mac及手机客户端',
+    url: `${SITE.domain}/clients/`,
+  }}
+>
+  <section class="hub-hero hub-hero-clients">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>客户端资源</span>
+      </nav>
+
+      <div class="hub-hero-card">
+        <span class="hub-eyebrow">CLIENT ONE MAX — DOWNLOAD CENTER</span>
+        <h1>2026 梯子客户端下载中心｜Clash、Windows、Mac及手机客户端</h1>
+        <p class="hub-lead">
+          汇集常见网络工具与代理客户端的官方项目来源、适用设备、软件特色及使用指南，帮助用户选择适合自身系统的客户端，并通过可信渠道获取软件。
+        </p>
+        <div class="notice notice-info" style="margin-bottom:0;">
+          <strong>安全与合规声明：</strong>本站不提供任何未知网盘、破解版 IPA、修改版 APK 或未经授权的镜像包；所有「官方获取入口」均指向开发者官方网站、GitHub Releases 或官方应用商店。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 筛选与实时搜索 -->
+  <section class="section">
+    <div class="container">
+      <div class="card client-filter-bar" style="margin-bottom:24px;">
+        <div class="filter-row">
+          <div class="filter-group filter-search">
+            <label for="client-search-input">搜索客户端名称或特色</label>
+            <input
+              id="client-search-input"
+              type="search"
+              placeholder="例如：Clash Verge、Shadowrocket、Mihomo、v2rayN..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="filter-group">
+            <label for="client-platform-select">适用系统</label>
+            <select id="client-platform-select">
+              <option value="all">全部系统</option>
+              <option value="Windows">Windows</option>
+              <option value="macOS">macOS</option>
+              <option value="Android">Android</option>
+              <option value="iOS / iPadOS">iOS / iPadOS</option>
+              <option value="Linux">Linux</option>
+              <option value="路由器">路由器</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="client-pricing-select">收费方式</label>
+            <select id="client-pricing-select">
+              <option value="all">全部</option>
+              <option value="free">免费（开源/闭源）</option>
+              <option value="paid">商业付费</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="client-status-select">维护状态</label>
+            <select id="client-status-select">
+              <option value="all">全部状态</option>
+              <option value="active">活跃维护</option>
+              <option value="archived">历史项目</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="client-type-select">软件类型</label>
+            <select id="client-type-select">
+              <option value="all">全部类型</option>
+              <option value="图形客户端">图形客户端</option>
+              <option value="核心程序">核心程序</option>
+              <option value="路由器插件">路由器插件</option>
+              <option value="历史停更项目">历史停更项目</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-meta">
+          <span id="client-result-count">当前展示 {CLIENTS.length} / {CLIENTS.length} 款软件与项目</span>
+          <button type="button" id="client-reset-btn" class="btn btn-ghost btn-sm">重置筛选</button>
+        </div>
+      </div>
+
+      <div class="grid-3" id="clients-grid">
+        {CLIENTS.map((client) => (
+          <article
+            class="card card-interactive client-card"
+            data-name={client.name.toLowerCase()}
+            data-summary={client.summary.toLowerCase()}
+            data-platforms={client.platforms.join('|')}
+            data-pricing={client.pricingModel === '商业付费' ? 'paid' : 'free'}
+            data-active={client.isActiveMaintenance ? 'active' : 'archived'}
+            data-type={client.softwareType}
+          >
+            <div class="client-card-top">
+              <div class="client-icon" aria-hidden="true">{client.icon}</div>
+              <div class="client-badges">
+                <span class="badge badge-blue">{client.softwareType}</span>
+                <span class={`badge ${client.pricingModel === '商业付费' ? 'badge-aurora' : 'badge-mint'}`}>
+                  {client.pricingModel}
+                </span>
+              </div>
+            </div>
+
+            <h2 class="client-title">
+              <a href={client.url}>{client.name}</a>
+            </h2>
+
+            <div class="client-platforms">
+              {client.platforms.map((pf) => (
+                <span class="pf-chip">{pf}</span>
+              ))}
+            </div>
+
+            <p class="client-summary">{client.summary}</p>
+
+            <ul class="client-features">
+              {client.features.slice(0, 3).map((ft) => (
+                <li>{ft}</li>
+              ))}
+            </ul>
+
+            <div class="client-meta-box">
+              <div><span>维护状态：</span><strong>{client.maintenanceStatus}</strong></div>
+              <div><span>适用人群：</span><strong>{client.suitableUsers}</strong></div>
+              <div><span>资料检查：</span><strong>{client.verifiedDate}</strong></div>
+            </div>
+
+            <div class="client-actions">
+              <a class="btn btn-primary btn-sm client-btn-main" href={client.url}>查看使用指南</a>
+              <a
+                class="btn btn-secondary btn-sm client-btn-ext"
+                href={client.officialSourceUrl}
+                target="_blank"
+                rel="nofollow noopener"
+              >
+                官方获取入口 ↗
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div id="client-empty-state" class="card" hidden style="text-align:center; padding:32px; margin-top:20px;">
+        <h3>没有找到匹配的客户端</h3>
+        <p style="color:var(--muted);">建议放宽系统或软件类型筛选条件，或点击下方按钮重置筛选。</p>
+        <button type="button" id="client-empty-reset" class="btn btn-primary btn-sm">重置全部条件</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 客户端对比专区 -->
+  <section class="section" id="client-comparisons" style="background:var(--bg); border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>客户端对比与选型专题</h2>
+          <p>按系统支持、软件类型、收费方式、维护状态与官方渠道对比主流客户端，不虚构性能评分或下载量。</p>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-mobile-1">
+        {CLIENT_COMPARISONS.map((topic) => (
+          <article class="card comp-card" id={topic.id}>
+            <h3 style="font-size:1.15rem; margin-bottom:6px;">{topic.title}</h3>
+            <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">{topic.summary}</p>
+            <div class="table-wrap" style="margin-bottom:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>项目</th>
+                    <th>平台</th>
+                    <th>类型</th>
+                    <th>收费</th>
+                    <th>维护</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topic.rows.map((r) => (
+                    <tr>
+                      <td style="font-weight:700;">{r.name}</td>
+                      <td>{r.platforms}</td>
+                      <td>{r.type}</td>
+                      <td>{r.pricing}</td>
+                      <td>{r.maintenance}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="comp-takeaway"><strong>选型建议：</strong>{topic.takeaway}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function initClientFilters() {
+    const searchInput = document.getElementById('client-search-input');
+    const pfSelect = document.getElementById('client-platform-select');
+    const priceSelect = document.getElementById('client-pricing-select');
+    const statusSelect = document.getElementById('client-status-select');
+    const typeSelect = document.getElementById('client-type-select');
+    const resetBtn = document.getElementById('client-reset-btn');
+    const emptyReset = document.getElementById('client-empty-reset');
+    const countEl = document.getElementById('client-result-count');
+    const emptyEl = document.getElementById('client-empty-state');
+    const cards = Array.from(document.querySelectorAll('#clients-grid .client-card'));
+    if (!cards.length) return;
+
+    function applyFilters() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const pf = pfSelect?.value || 'all';
+      const pr = priceSelect?.value || 'all';
+      const st = statusSelect?.value || 'all';
+      const tp = typeSelect?.value || 'all';
+
+      let visible = 0;
+      for (const card of cards) {
+        const name = card.getAttribute('data-name') || '';
+        const summary = card.getAttribute('data-summary') || '';
+        const platforms = (card.getAttribute('data-platforms') || '').split('|');
+        const pricing = card.getAttribute('data-pricing') || '';
+        const active = card.getAttribute('data-active') || '';
+        const type = card.getAttribute('data-type') || '';
+
+        const matchQ = !q || name.includes(q) || summary.includes(q);
+        const matchPf = pf === 'all' || platforms.includes(pf);
+        const matchPr = pr === 'all' || pricing === pr;
+        const matchSt = st === 'all' || active === st;
+        const matchTp = tp === 'all' || type === tp;
+
+        const show = matchQ && matchPf && matchPr && matchSt && matchTp;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      }
+
+      if (countEl) countEl.textContent = `当前展示 ${visible} / ${cards.length} 款软件与项目`;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    }
+
+    function resetAll() {
+      if (searchInput) searchInput.value = '';
+      if (pfSelect) pfSelect.value = 'all';
+      if (priceSelect) priceSelect.value = 'all';
+      if (statusSelect) statusSelect.value = 'all';
+      if (typeSelect) typeSelect.value = 'all';
+      applyFilters();
+    }
+
+    searchInput?.addEventListener('input', applyFilters);
+    pfSelect?.addEventListener('change', applyFilters);
+    priceSelect?.addEventListener('change', applyFilters);
+    statusSelect?.addEventListener('change', applyFilters);
+    typeSelect?.addEventListener('change', applyFilters);
+    resetBtn?.addEventListener('click', resetAll);
+    emptyReset?.addEventListener('click', resetAll);
+  })();
+</script>
+
+<style>
+  .hub-hero-clients {
+    padding: 32px 0 28px;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(30, 84, 215, 0.12), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(98, 216, 255, 0.14), transparent 36%),
+      linear-gradient(180deg, #F3F8FF 0%, #F7FAFF 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hub-hero-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #D5E4FA;
+    border-radius: 20px;
+    padding: 26px;
+  }
+  .hub-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #1E54D7;
+    background: #EAF2FF;
+    border: 1px solid #C8DDFC;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hub-lead {
+    max-width: 82ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .client-filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .filter-row {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .filter-group label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .filter-group input,
+  .filter-group select {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #D2E1FA;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+  .filter-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .client-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+  }
+  .client-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .client-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #EEF5FF;
+    border: 1px solid #CFE0FF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .client-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .client-title {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .client-title a {
+    color: var(--ink);
+  }
+  .client-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .pf-chip {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+  }
+  .client-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .client-features {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.81rem;
+    color: var(--ink-soft);
+    display: grid;
+    gap: 4px;
+  }
+  .client-meta-box {
+    background: #F5F9FF;
+    border: 1px solid #E1ECFD;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 0.78rem;
+    display: grid;
+    gap: 3px;
+    color: var(--muted);
+  }
+  .client-meta-box strong {
+    color: var(--ink);
+  }
+  .client-actions {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .client-btn-main {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .client-btn-ext {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .comp-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .comp-takeaway {
+    margin: auto 0 0;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    background: #F5F9FF;
+    border: 1px solid #DCE8FA;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  @media (max-width: 1024px) {
+    .filter-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .filter-search {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 640px) {
+    .filter-row {
+      grid-template-columns: 1fr;
+    }
+    .hub-hero-card {
+      padding: 18px 16px;
+    }
+  }
+</style>

@@ -1,0 +1,565 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { SCENARIOS } from '../../data/scenarios';
+import { getAllBrands } from '../../lib/brands';
+
+const brands = getAllBrands();
+const title = '梯子使用场景与套餐选购｜学习、办公、AI及家庭网络 - 梯子之家';
+const description =
+  '针对日常浏览、学生学习、远程办公、AI工具、高清视频及家庭多设备需求，提供流量预算、套餐分析与34家机场品牌资料参考。';
+
+// Build matcher dataset from unified 34-brand source of truth
+const matcherPlans = [];
+for (const b of brands) {
+  for (const p of b.plans) {
+    if (p.totalPrice === null || p.quotaGb === null) continue;
+    matcherPlans.push({
+      brandOrder: b.displayOrder,
+      brandSlug: b.slug,
+      brandName: b.name,
+      brandUrl: b.url,
+      affiliateUrl: b.affiliateUrl,
+      sourceDate: b.sourceDate,
+      planName: p.name,
+      quotaRaw: p.rawQuota,
+      quotaGb: p.quotaGb,
+      quotaPeriod: p.quotaPeriod,
+      billingCycle: p.billingCycle,
+      totalPrice: p.totalPrice,
+      monthlyEquivalent: p.monthlyEquivalent,
+      costPerGb: p.costPerGb,
+      isOneTime: p.isOneTime,
+      hasMultiDeviceNote: b.deviceSupport.multiDevice.status === 'confirmed' || b.sections.deviceLimit?.includes('不限'),
+      isLingdong: b.slug === 'lingdong',
+    });
+  }
+}
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/scenarios/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '使用场景', url: '/scenarios/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '梯子使用场景与套餐选购指南｜个人、学习、办公及家庭网络',
+    url: `${SITE.domain}/scenarios/`,
+  }}
+>
+  <section class="hub-hero hub-hero-scenes">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>使用场景</span>
+      </nav>
+
+      <div class="hub-hero-card">
+        <span class="hub-eyebrow">SCENE ONE MAX — SMART NETWORK EXPERIENCE</span>
+        <h1>梯子使用场景与套餐选购指南｜个人、学习、办公及家庭网络</h1>
+        <p class="hub-lead">
+          不同用户在日常浏览、学习研究、远程办公、AI工具、高清视频及家庭多设备使用方面具有不同的流量需求。梯子之家通过场景分析、设备需求及流量预算，帮助用户选择更合适的网络服务。
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="#traffic-estimator" class="btn btn-primary btn-sm">交互式月度流量计算器 ↓</a>
+          <a href="#plan-matcher" class="btn btn-secondary btn-sm">{brands.length} 家机场套餐匹配器 ↓</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 大使用场景卡片 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>十二大核心网络使用场景</h2>
+          <p>按清晰度、码率与使用时长说明流量估算条件，不将估算范围作为固定实测结果展示。</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {SCENARIOS.map((sc) => (
+          <article class="card card-interactive scene-card">
+            <div class="scene-top">
+              <span class="scene-icon" aria-hidden="true">{sc.icon}</span>
+              <span class="badge badge-aurora">{sc.badge}</span>
+            </div>
+
+            <h3 class="scene-title">
+              <a href={sc.url}>{sc.name}</a>
+            </h3>
+
+            <div class="scene-meta-list">
+              <div><strong>典型人群：</strong>{sc.typicalUsers}</div>
+              <div><strong>常见设备：</strong>{sc.typicalDevices}</div>
+              <div><strong>主要需求：</strong>{sc.mainNeeds}</div>
+            </div>
+
+            <div class="scene-factor-box">
+              <span class="factor-label">流量消耗影响因素与估算条件</span>
+              <p>{sc.trafficFactors}</p>
+            </div>
+
+            <p class="scene-focus"><strong>套餐选择重点：</strong>{sc.planSelectionFocus}</p>
+
+            <div class="scene-footer">
+              <div class="scene-brand-links">
+                <span>相关资料：</span>
+                {sc.relatedBrands.slice(0, 2).map((slug) => {
+                  const b = brands.find((x) => x.slug === slug);
+                  return b ? <a href={b.url}>{b.name}</a> : null;
+                })}
+              </div>
+              <a class="btn btn-primary btn-sm" href={sc.url}>查看完整场景指南</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 交互式月度流量计算器 -->
+  <section class="section" id="traffic-estimator" style="background:var(--bg); border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>交互式月度流量计算器</h2>
+          <p>
+            计算逻辑：<code>预计月度流量 = 每日各场景用量总和 × 使用天数 + 每月额外下载量</code>（再乘以家庭成员与并发余量系数）。以下参数可自由调节，结果仅用于预算估算，不代表实际网络消耗。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-mobile-1">
+        <div class="card est-inputs">
+          <div class="est-grid">
+            <div class="est-field">
+              <label for="est-web-hours">每日网页浏览时间（小时）</label>
+              <input id="est-web-hours" type="number" min="0" max="16" step="0.5" value="2" />
+            </div>
+            <div class="est-field">
+              <label for="est-web-rate">网页估算速率（GB/小时）</label>
+              <input id="est-web-rate" type="number" min="0.02" max="1" step="0.02" value="0.1" />
+            </div>
+            <div class="est-field">
+              <label for="est-video-hours">每日视频观看时间（小时）</label>
+              <input id="est-video-hours" type="number" min="0" max="16" step="0.5" value="1" />
+            </div>
+            <div class="est-field">
+              <label for="est-video-quality">视频清晰度估算参数</label>
+              <select id="est-video-quality">
+                <option value="0.7">720P 标清（约 0.7 GB/小时）</option>
+                <option value="1.8" selected>1080P 高清（约 1.8 GB/小时）</option>
+                <option value="7.5">4K 超清（约 7.5 GB/小时）</option>
+              </select>
+            </div>
+            <div class="est-field">
+              <label for="est-meeting-hours">每日视频会议时长（小时）</label>
+              <input id="est-meeting-hours" type="number" min="0" max="12" step="0.5" value="0.5" />
+            </div>
+            <div class="est-field">
+              <label for="est-meeting-rate">会议估算速率（GB/小时）</label>
+              <input id="est-meeting-rate" type="number" min="0.2" max="4" step="0.1" value="1.0" />
+            </div>
+            <div class="est-field">
+              <label for="est-downloads">每月额外文件/游戏下载（GB）</label>
+              <input id="est-downloads" type="number" min="0" max="2000" step="10" value="20" />
+            </div>
+            <div class="est-field">
+              <label for="est-days">每月使用天数</label>
+              <input id="est-days" type="number" min="1" max="31" step="1" value="30" />
+            </div>
+            <div class="est-field">
+              <label for="est-members">家庭成员数量</label>
+              <input id="est-members" type="number" min="1" max="10" step="1" value="1" />
+            </div>
+            <div class="est-field">
+              <label for="est-devices">同时在线设备数量</label>
+              <input id="est-devices" type="number" min="1" max="20" step="1" value="2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card est-result-card">
+          <span class="badge badge-blue" style="margin-bottom:10px;">预算估算结果（含余量）</span>
+          <div class="est-big-num" id="est-output-range">约 110 – 145 GB / 月</div>
+          <p id="est-formula-text" style="font-size:0.9rem; color:var(--muted); line-height:1.65;"></p>
+          <div class="notice notice-info" style="margin:12px 0;">
+            <strong>设备并发提示：</strong><span id="est-device-advice">当前设定为 2 台设备同时在线，选购前请核对品牌并发设备与 IP 限制条款。</span>
+          </div>
+          <button type="button" id="est-apply-matcher-btn" class="btn btn-primary">
+            将估算流量代入下方 {brands.length} 家套餐匹配器 ↓
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 34家机场套餐匹配功能 -->
+  <section class="section" id="plan-matcher">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>{brands.length} 家机场套餐匹配器</h2>
+          <p>
+            根据您的预计月度流量、预算上限、付款周期与设备需求，从 {brands.length} 家品牌资料库中筛选历史套餐记录。历史价格仅供参考，不推荐流量明显低于您需求的套餐；设备资料不足时不自动判定为兼容。
+          </p>
+        </div>
+      </div>
+
+      <div class="card matcher-controls" style="margin-bottom:20px;">
+        <div class="matcher-row">
+          <div class="est-field">
+            <label for="match-min-gb">最低流量需求（GB/月）</label>
+            <input id="match-min-gb" type="number" min="0" max="3000" step="10" value="100" />
+          </div>
+          <div class="est-field">
+            <label for="match-max-price">最高单期预算（元 ¥，0 为不限）</label>
+            <input id="match-max-price" type="number" min="0" max="5000" step="10" value="120" />
+          </div>
+          <div class="est-field">
+            <label for="match-cycle">付款周期</label>
+            <select id="match-cycle">
+              <option value="all">全部周期</option>
+              <option value="月付" selected>月付</option>
+              <option value="季付">季付</option>
+              <option value="半年付">半年付</option>
+              <option value="年付">年付</option>
+              <option value="一次性">一次性流量包</option>
+            </select>
+          </div>
+          <div class="est-field">
+            <label for="match-device">设备需求</label>
+            <select id="match-device">
+              <option value="all">全部品牌</option>
+              <option value="multi">优先含多设备条款说明的品牌</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
+          <span id="match-count-label" style="font-size:0.88rem; color:var(--muted);">正在计算匹配套餐...</span>
+          <span style="font-size:0.8rem; color:var(--muted);">注：灵动云 Clash 及第三方订阅支持需咨询官方客服</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>品牌名称</th>
+              <th>套餐名称</th>
+              <th>流量额度</th>
+              <th>付款周期</th>
+              <th>历史价格与日期</th>
+              <th>每GB理论成本</th>
+              <th>操作入口</th>
+            </tr>
+          </thead>
+          <tbody id="matcher-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ matcherPlans }}>
+  (function initEstimatorAndMatcher() {
+    const webHours = document.getElementById('est-web-hours');
+    const webRate = document.getElementById('est-web-rate');
+    const videoHours = document.getElementById('est-video-hours');
+    const videoQuality = document.getElementById('est-video-quality');
+    const meetingHours = document.getElementById('est-meeting-hours');
+    const meetingRate = document.getElementById('est-meeting-rate');
+    const downloads = document.getElementById('est-downloads');
+    const days = document.getElementById('est-days');
+    const members = document.getElementById('est-members');
+    const devices = document.getElementById('est-devices');
+
+    const outputRange = document.getElementById('est-output-range');
+    const formulaText = document.getElementById('est-formula-text');
+    const deviceAdvice = document.getElementById('est-device-advice');
+    const applyBtn = document.getElementById('est-apply-matcher-btn');
+
+    let latestRecommendedGb = 100;
+
+    function recalcEstimator() {
+      const wh = Math.max(0, Number(webHours?.value || 0));
+      const wr = Math.max(0, Number(webRate?.value || 0.1));
+      const vh = Math.max(0, Number(videoHours?.value || 0));
+      const vr = Math.max(0, Number(videoQuality?.value || 1.8));
+      const mh = Math.max(0, Number(meetingHours?.value || 0));
+      const mr = Math.max(0, Number(meetingRate?.value || 1.0));
+      const dl = Math.max(0, Number(downloads?.value || 0));
+      const d = Math.max(1, Number(days?.value || 30));
+      const m = Math.max(1, Number(members?.value || 1));
+      const dev = Math.max(1, Number(devices?.value || 1));
+
+      const dailyPerPerson = wh * wr + vh * vr + mh * mr;
+      const baseTotal = dailyPerPerson * d * m + dl;
+      const withBuffer = Math.round(baseTotal * 1.25);
+      latestRecommendedGb = Math.max(30, Math.round(baseTotal));
+
+      if (outputRange) {
+        outputRange.textContent = `约 ${Math.round(baseTotal)} – ${withBuffer} GB / 月`;
+      }
+      if (formulaText) {
+        formulaText.textContent =
+          `公式分解：单人日均约 ${dailyPerPerson.toFixed(2)} GB × ${d} 天 × ${m} 人 + 额外下载 ${dl} GB = 基准 ${Math.round(baseTotal)} GB；预留 25% 余量后建议参考 ${withBuffer} GB/月。`;
+      }
+      if (deviceAdvice) {
+        deviceAdvice.textContent =
+          dev >= 3
+            ? `当前设定为 ${dev} 台设备同时在线，建议重点核对品牌「不限设备/并发连接数」条款，避免单 IP 限制导致挤下线。`
+            : `当前设定为 ${dev} 台设备同时在线，购买前请确认所选套餐允许至少 ${dev} 台设备并发。`;
+      }
+    }
+
+    [webHours, webRate, videoHours, videoQuality, meetingHours, meetingRate, downloads, days, members, devices].forEach(
+      (el) => el?.addEventListener('input', recalcEstimator)
+    );
+    recalcEstimator();
+
+    const minGbInput = document.getElementById('match-min-gb');
+    const maxPriceInput = document.getElementById('match-max-price');
+    const cycleSelect = document.getElementById('match-cycle');
+    const deviceSelect = document.getElementById('match-device');
+    const countLabel = document.getElementById('match-count-label');
+    const tbody = document.getElementById('matcher-tbody');
+
+    function renderMatcher() {
+      const minGb = Math.max(0, Number(minGbInput?.value || 0));
+      const maxPrice = Math.max(0, Number(maxPriceInput?.value || 0));
+      const cycle = cycleSelect?.value || 'all';
+      const devMode = deviceSelect?.value || 'all';
+
+      const filtered = matcherPlans
+        .filter((p) => {
+          // Do not recommend plans noticeably below user's traffic budget (allow small 5% tolerance or >= minGb)
+          if (p.quotaGb < minGb) return false;
+          if (maxPrice > 0 && p.totalPrice > maxPrice) return false;
+          if (cycle !== 'all' && p.billingCycle !== cycle) return false;
+          if (devMode === 'multi' && !p.hasMultiDeviceNote) return false;
+          return true;
+        })
+        .sort((a, b) => a.totalPrice - b.totalPrice || a.brandOrder - b.brandOrder)
+        .slice(0, 40);
+
+      if (countLabel) {
+        countLabel.textContent = `共匹配到 ${filtered.length} 条符合条件的历史套餐记录（最多展示前 40 条，按单期价格升序）`;
+      }
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">当前条件（≥ ${minGb}GB${maxPrice > 0 ? ` 且 ≤ ¥${maxPrice}` : ''}）暂无匹配套餐，建议适当提高预算或切换付款周期。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          (p) => `
+          <tr>
+            <td style="font-weight:700;"><a href="${p.brandUrl}">#${String(p.brandOrder).padStart(2, '0')} ${p.brandName}</a></td>
+            <td>${p.planName}</td>
+            <td>${p.quotaRaw}</td>
+            <td>${p.billingCycle}</td>
+            <td><strong>¥${p.totalPrice}</strong> <small style="color:var(--muted);">(${p.sourceDate} 历史记录)</small></td>
+            <td>${p.costPerGb !== null ? `¥${p.costPerGb}/GB` : '见详情说明'}</td>
+            <td style="white-space:nowrap;">
+              <a href="${p.brandUrl}" style="margin-right:10px;">品牌档案</a>
+              <a href="${p.affiliateUrl}" target="_blank" rel="sponsored nofollow noopener">官方入口 ↗</a>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    applyBtn?.addEventListener('click', () => {
+      if (minGbInput) {
+        minGbInput.value = String(latestRecommendedGb);
+      }
+      renderMatcher();
+      document.getElementById('plan-matcher')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    [minGbInput, maxPriceInput, cycleSelect, deviceSelect].forEach((el) => {
+      el?.addEventListener('input', renderMatcher);
+      el?.addEventListener('change', renderMatcher);
+    });
+    renderMatcher();
+  })();
+</script>
+
+<style>
+  .hub-hero-scenes {
+    padding: 32px 0 28px;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.12), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(98, 216, 255, 0.14), transparent 36%),
+      linear-gradient(180deg, #F4F7FF 0%, #F7FAFF 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hub-hero-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #D5E4FA;
+    border-radius: 20px;
+    padding: 26px;
+  }
+  .hub-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #5B21B6;
+    background: #F3E8FF;
+    border: 1px solid #DDD6FE;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hub-lead {
+    max-width: 82ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .scene-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+  }
+  .scene-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .scene-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #F3F0FF;
+    border: 1px solid #DDD6FE;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+  }
+  .scene-title {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .scene-title a {
+    color: var(--ink);
+  }
+  .scene-meta-list {
+    display: grid;
+    gap: 4px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .scene-meta-list strong {
+    color: var(--ink);
+  }
+  .scene-factor-box {
+    background: #F5F8FF;
+    border: 1px solid #DCE7FA;
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+  .factor-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #1E54D7;
+    margin-bottom: 3px;
+  }
+  .scene-factor-box p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .scene-focus {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+  .scene-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #EAF0FA;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .scene-brand-links {
+    display: flex;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    align-items: center;
+  }
+  .est-grid,
+  .matcher-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .matcher-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .est-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .est-field label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .est-field input,
+  .est-field select {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #D2E1FA;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+  .est-result-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .est-big-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #1E54D7;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 960px) {
+    .matcher-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .est-grid,
+    .matcher-row {
+      grid-template-columns: 1fr;
+    }
+    .hub-hero-card {
+      padding: 18px 16px;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /search/
+Disallow: /account/
+
+Sitemap: https://tizizhijia.blog/sitemap.xml

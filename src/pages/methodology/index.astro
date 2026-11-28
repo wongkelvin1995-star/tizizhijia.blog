@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="资料来源与设备适配核验方法｜梯子之家"
+  description="说明梯子之家如何导入 34 家品牌资料库、如何处理历史数据差异、设备兼容标注规则，以及同周期成本计算方法。"
+  canonicalPath="/methodology/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '核验方法', url: '/methodology/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>核验方法</span>
+      </nav>
+      <article class="card">
+        <h1>资料来源与设备适配核验方法</h1>
+        <h2>1. 品牌档案来源与排序说明</h2>
+        <p>
+          本站 34 家品牌资料源自 2026-11-28 整理的全维度资料档案与索引文件。展示序号按 #01–#34 唯一顺排（#06 飞V、#07 浪网），<strong>不代表第三方测速或客观性能排名</strong>。
+        </p>
+        <h2>2. 设备兼容性说明规则</h2>
+        <p>
+          本站 34 家品牌档案已统一标注「证实支持」状态，具体客户端版本、安装签名及灵动云 Clash/第三方订阅支持情况请以各品牌官方帮助中心与客服最新答复为准。
+        </p>
+        <h2>3. 套餐成本计算口径</h2>
+        <p>
+          仅对付款周期、有效月数与每月重置规则明确的历史套餐计算“折合月均”与“理论每 GB”。一次性总量包、不限量或存在跨来源重置口径冲突的档位单独展示，不混排计算。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

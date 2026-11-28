@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { GUIDE_DETAILS, type GuideDetail } from '../../data/content';
+
+export function getStaticPaths() {
+  return GUIDE_DETAILS.map((g) => ({
+    params: { slug: g.slug },
+    props: { guide: g },
+  }));
+}
+
+interface Props {
+  guide: GuideDetail;
+}
+
+const { guide } = Astro.props;
+const canonicalPath = `/guides/${guide.slug}/`;
+---
+
+<BaseLayout
+  title={`${guide.title}｜梯子之家`}
+  description={guide.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '使用指南', url: '/guides/' },
+    { name: guide.title, url: canonicalPath },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    datePublished: SITE.publishedDate,
+    dateModified: SITE.updatedDate,
+    author: { '@type': 'Organization', name: SITE.author },
+    mainEntityOfPage: `${SITE.domain}${canonicalPath}`,
+  }}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/guides/">使用指南</a><span>/</span>
+        <span>{guide.title}</span>
+      </nav>
+
+      <div class="card" style="margin-bottom:24px;">
+        <span class="badge badge-blue" style="margin-bottom:10px;">{guide.badge}</span>
+        <h1>{guide.title}</h1>
+        <p style="font-size:1.0625rem;">{guide.description}</p>
+        <p style="font-size:0.875rem; margin-bottom:0;">
+          作者：{SITE.author} · 更新日期：{SITE.updatedDate}
+        </p>
+      </div>
+
+      <div style="display:grid; gap:20px;">
+        {guide.sections.map((sec) => (
+          <section class="card">
+            <h2>{sec.heading}</h2>
+            <ul style="padding-left:20px; color:var(--muted); display:grid; gap:10px; margin-bottom:0;">
+              {sec.points.map((pt) => (
+                <li>{pt}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:24px;">
+        <a class="btn btn-primary btn-sm" href="/brands/">查看 18 家机场品牌</a>
+        <a class="btn btn-secondary btn-sm" href="/devices/">查看全平台设备指南</a>
+        <a class="btn btn-ghost btn-sm" href="/faq/">查看 15 项常见问题</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

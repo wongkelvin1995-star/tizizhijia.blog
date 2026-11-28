@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+---
+
+<BaseLayout
+  title="月付、年付与每 GB 成本的计算方法及口径说明｜梯子之家"
+  description="详细说明月均成本与理论每 GB 成本的同口径计算公式，解析年付总额与月重置冲突、一次性流量包及倍率规则的局限性。"
+  canonicalPath="/plans/billing/"
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐研究', url: '/plans/' },
+    { name: '计算口径', url: '/plans/billing/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: '月付、年付与每 GB 成本的计算方法',
+    datePublished: SITE.publishedDate,
+    dateModified: SITE.updatedDate,
+    author: { '@type': 'Organization', name: SITE.author },
+    mainEntityOfPage: `${SITE.domain}/plans/billing/`,
+  }}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/plans/">套餐研究</a><span>/</span>
+        <span>计算口径</span>
+      </nav>
+
+      <h1>月付、年付与每 GB 成本的计算方法</h1>
+      <p style="max-width:76ch;">
+        在比较不同机场品牌的历史套餐时，只看“总价”或宣传中的“折合每月”很容易产生误判。本站采用以下统一口径进行计算与展示：
+      </p>
+
+      <div class="grid-2 grid-mobile-1" style="margin-top:20px;">
+        <section class="card">
+          <h2>1. 折合月均成本公式</h2>
+          <p><code>月均成本 = 整期实付金额 ÷ 有效覆盖月数</code></p>
+          <p>
+            <strong>关键边界：</strong>折合月均成本不等于商家支持按月实付。例如某年付套餐整期 ¥99，折合每月 ¥8.25，但下单时仍需一次性预付 ¥99，并承担整个周期的服务变更风险。
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>2. 理论每 GB 成本公式</h2>
+          <p><code>每 GB 成本 = 整期实付金额 ÷ 同期有效总流量</code></p>
+          <p>
+            <strong>适用前提：</strong>只有当“重置规则”完全明确时才可计算。对于周期月付，同期有效总流量 = 月额度 × 有效月数；对于一次性总量包，同期总流量即为标注总量。
+          </p>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top:24px;">
+        <h2>3. 常见不可直接混比的四类情形</h2>
+        <ul style="padding-left:20px; color:var(--muted); display:grid; gap:10px;">
+          <li><strong>重置口径冲突：</strong>如某年付套餐在不同历史档案中分别写为“全年总量”或“每月刷新”，两者单价相差十余倍，本站标注为“不计算（口径不明）”。</li>
+          <li><strong>流量倍率差异：</strong>部分节点或专线可能按 1.5x–3x 扣减流量，若未明确倍率，理论每 GB 成本会低估实际消耗成本。</li>
+          <li><strong>一次性总量包 vs 周期月付：</strong>总量包通常不按月清零，适合低频备用；但仍需确认是否存在隐含有效期或服务终止条款。</li>
+          <li><strong>实际利用率影响：</strong>若购买 1000GB 月付套餐但每月仅使用 100GB，实际单 GB 成本将是理论值的 10 倍。建议先使用 <a href="/tools/data-estimator/">家庭流量估算器</a> 评估真实用量。</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

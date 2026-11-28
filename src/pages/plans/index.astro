@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { getAllBrands, getComparablePlans, getDatasetStats } from '../../lib/brands';
+
+const brands = getAllBrands();
+const stats = getDatasetStats();
+const comparable = getComparablePlans().sort(
+  (a, b) => (a.plan.monthlyEquivalent ?? 9999) - (b.plan.monthlyEquivalent ?? 9999)
+);
+
+const specialPlans = brands.flatMap((b) =>
+  b.plans
+    .filter((p) => !p.isComparable)
+    .map((p) => ({ brand: b, plan: p }))
+);
+---
+
+<BaseLayout
+  title="梯子套餐研究：家庭预算、同口径对比与历史记录｜梯子之家"
+  description={`汇总 ${stats.totalBrands} 家品牌共 ${stats.totalPlans} 条历史套餐记录，严格区分可比周期月付、一次性总量包与口径冲突档位，支持最多 4 项套餐同口径对比。`}
+  canonicalPath="/plans/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐研究', url: '/plans/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '梯子套餐研究与家庭预算对比',
+    url: `${SITE.domain}/plans/`,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>套餐研究</span>
+      </nav>
+
+      <h1>梯子套餐研究：家庭预算与设备需求对比</h1>
+      <p style="max-width:78ch;">
+        本页展示 2026-11-27 资料索引中收录的历史套餐记录。仅对<strong>付款周期、有效月数与每月重置规则均明确</strong>的档位计算折合月均与理论每 GB 成本；一次性总量包、不限量或存在来源冲突的记录独立展示，不强行混比。
+      </p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px;">
+        <a class="btn btn-primary btn-sm" href="/plans/billing/">查看月付/年付与每GB计算口径</a>
+        <a class="btn btn-secondary btn-sm" href="/tools/data-estimator/">打开家庭流量估算器</a>
+      </div>
+
+      <!-- 最多 4 项对比槽 -->
+      <section class="card" style="margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="margin-bottom:0;">已选套餐对比栏（最多 4 项）</h2>
+          <button id="clear-compare-btn" class="btn btn-ghost btn-sm" type="button">清空对比</button>
+        </div>
+        <div id="compare-tray" class="notice">
+          请在下方表格中点击“加入对比”选择最多 4 个可比套餐进行同口径对照。
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom:24px;">
+        <h2>可比周期套餐表（{comparable.length} 条明确口径记录）</h2>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>套餐名称</th>
+                <th>整期参考价</th>
+                <th>付款周期</th>
+                <th>标注额度</th>
+                <th>折合月均</th>
+                <th>理论每 GB</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparable.map(({ brand, plan }) => (
+                <tr>
+                  <td><a href={brand.url} style="font-weight:700;">{brand.name}</a></td>
+                  <td>{plan.name}</td>
+                  <td>{plan.rawPrice}</td>
+                  <td>{plan.billingCycle}</td>
+                  <td>{plan.rawQuota}</td>
+                  <td>¥{plan.monthlyEquivalent}</td>
+                  <td>{plan.costPerGb !== null ? `¥${plan.costPerGb}` : '—'}</td>
+                  <td>
+                    <button
+                      class="btn btn-ghost btn-sm add-compare-btn"
+                      type="button"
+                      data-id={plan.planId}
+                      data-brand={brand.name}
+                      data-name={plan.name}
+                      data-price={plan.rawPrice}
+                      data-cycle={plan.billingCycle}
+                      data-quota={plan.rawQuota}
+                      data-monthly={plan.monthlyEquivalent ?? ''}
+                      data-pergb={plan.costPerGb ?? ''}
+                    >
+                      加入对比
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>一次性总量包、不限量与口径冲突记录（{specialPlans.length} 条独立展示）</h2>
+        <p style="font-size:0.875rem;">
+          下列记录因属于一次性总量包、不限量或存在历史来源口径冲突（如年付总额 vs 每月刷新），不与常规周期月付直接混排单价。
+        </p>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>套餐名称</th>
+                <th>整期参考价</th>
+                <th>周期/类型</th>
+                <th>标注额度</th>
+                <th>口径与限制说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {specialPlans.map(({ brand, plan }) => (
+                <tr>
+                  <td><a href={brand.url} style="font-weight:700;">{brand.name}</a></td>
+                  <td>{plan.name}</td>
+                  <td>{plan.rawPrice}</td>
+                  <td>{plan.billingCycle}</td>
+                  <td>{plan.rawQuota}</td>
+                  <td>{plan.resetRule}{plan.versionOrConflictNote ? `（${plan.versionOrConflictNote}）` : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var KEY = 'tzzj_compare_plans';
+      var tray = document.getElementById('compare-tray');
+      var clearBtn = document.getElementById('clear-compare-btn');
+      var btns = document.querySelectorAll('.add-compare-btn');
+
+      function load() {
+        try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+      }
+      function save(list) {
+        try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function render() {
+        var list = load();
+        if (!tray) return;
+        if (!list.length) {
+          tray.innerHTML = '请在下方表格中点击“加入对比”选择最多 4 个可比套餐进行同口径对照。';
+          return;
+        }
+        var html = '<div class="table-wrap"><table><thead><tr><th>品牌</th><th>套餐</th><th>整期价</th><th>周期</th><th>额度</th><th>折合月均</th><th>每GB</th><th>移除</th></tr></thead><tbody>';
+        list.forEach(function (item) {
+          html += '<tr><td>' + item.brand + '</td><td>' + item.name + '</td><td>' + item.price + '</td><td>' + item.cycle + '</td><td>' + item.quota + '</td><td>¥' + item.monthly + '</td><td>' + (item.pergb ? '¥' + item.pergb : '—') + '</td><td><button type="button" class="btn btn-ghost btn-sm remove-cmp" data-id="' + item.id + '">移除</button></td></tr>';
+        });
+        html += '</tbody></table></div>';
+        tray.innerHTML = html;
+        tray.querySelectorAll('.remove-cmp').forEach(function (rb) {
+          rb.addEventListener('click', function () {
+            var id = rb.getAttribute('data-id');
+            save(load().filter(function (x) { return x.id !== id; }));
+            render();
+          });
+        });
+      }
+
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = {
+            id: btn.getAttribute('data-id'),
+            brand: btn.getAttribute('data-brand'),
+            name: btn.getAttribute('data-name'),
+            price: btn.getAttribute('data-price'),
+            cycle: btn.getAttribute('data-cycle'),
+            quota: btn.getAttribute('data-quota'),
+            monthly: btn.getAttribute('data-monthly'),
+            pergb: btn.getAttribute('data-pergb'),
+          };
+          var list = load();
+          if (list.some(function (x) { return x.id === item.id; })) return;
+          if (list.length >= 4) {
+            alert('最多支持同时对比 4 项套餐，请先移除一项再添加。');
+            return;
+          }
+          list.push(item);
+          save(list);
+          render();
+        });
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          save([]);
+          render();
+        });
+      }
+      render();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="隐私与本地收藏说明｜梯子之家"
+  description="说明梯子之家如何最小化处理数据：个人中心收藏、最近浏览与套餐对比清单均仅保存在浏览器本地 localStorage，无云端账号追踪。"
+  canonicalPath="/privacy/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '隐私说明', url: '/privacy/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>隐私与本地收藏说明</span>
+      </nav>
+      <article class="card">
+        <h1>隐私与本地收藏说明</h1>
+        <p>
+          梯子之家是一个纯静态内容博客。我们在个人中心、品牌收藏、文章收藏及套餐对比功能中，仅使用您浏览器本地的 <code>localStorage</code> 存储状态：
+        </p>
+        <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px;">
+          <li><strong>不收集订阅凭据：</strong>本站不提供、也不应输入任何机场订阅 URL、账户密码或支付信息。</li>
+          <li><strong>无云端同步：</strong>本地收藏与浏览记录仅保存在当前设备当前浏览器中，不会上传至服务器，也不会跨设备自动同步。</li>
+          <li><strong>可随时一键清除：</strong>您可随时前往 <a href="/account/">个人中心</a> 点击“清空全部本地记录”彻底删除。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

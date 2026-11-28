@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+---
+
+<BaseLayout
+  title="联系与资料纠错说明｜梯子之家"
+  description="说明如何向梯子之家反馈品牌历史价格差异、设备兼容更新或客户端官方仓库链接变更。"
+  canonicalPath="/corrections/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '联系与纠错', url: '/corrections/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>联系与纠错</span>
+      </nav>
+      <article class="card">
+        <h1>联系与资料纠错</h1>
+        <p>{SITE.contactNote}</p>
+        <h2>纠错建议包含以下可核验信息</h2>
+        <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px;">
+          <li>需要修订的本站具体 URL（例如某个品牌档案或客户端指南页面）。</li>
+          <li>具体字段差异（如套餐周期、重置规则、设备限制条款或官方仓库地址变更）。</li>
+          <li>可公开核验的官方公告、开源 Release 页面或脱敏订单条款截图说明（请勿附带任何个人订阅链接或密码）。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

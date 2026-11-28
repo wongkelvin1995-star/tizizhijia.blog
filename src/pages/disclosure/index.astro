@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="推广合作与利益关系披露｜梯子之家"
+  description="披露梯子之家页面中推广入口的来源、rel=sponsored nofollow 标注规范以及编辑独立性边界。"
+  canonicalPath="/disclosure/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '推广披露', url: '/disclosure/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>推广披露</span>
+      </nav>
+      <article class="card">
+        <h1>推广合作与利益关系披露</h1>
+        <p>
+          梯子之家（tizizhijia.blog）的部分品牌页面包含由资料委托方提供的推广链接（AFF 入口）。当用户通过这些带有“推广入口”标识的链接访问或购买服务时，本站运营方可能会获得相应的推广佣金。
+        </p>
+        <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px;">
+          <li>所有推广链接均明确标注“推广入口”并附加 <code>rel="sponsored nofollow noopener"</code> 属性。</li>
+          <li>推广合作关系不改变本站对历史价格冲突、入口抓取状态或“所提供资料未证实支持”的客观标注。</li>
+          <li>本站不替换委托方提供的原始邀请码，也不保证外部推广入口长期有效或价格不变。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

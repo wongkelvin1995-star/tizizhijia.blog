@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)｜梯子之家"
+  description="您访问的页面不存在或已迁移，请返回梯子之家首页或使用全站搜索查找所需品牌与设备指南。"
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container">
+      <div class="card" style="text-align:center; padding:48px 24px;">
+        <span class="badge badge-warn" style="margin-bottom:12px;">HTTP 404</span>
+        <h1>页面未找到</h1>
+        <p style="max-width:56ch; margin-inline:auto; margin-bottom:24px;">
+          抱歉，您访问的地址不存在或已被移除。您可以通过下方入口返回首页、浏览 34 家机场品牌或查看全平台设备指南。
+        </p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="/">返回首页</a>
+          <a class="btn btn-secondary" href="/brands/">浏览机场品牌</a>
+          <a class="btn btn-ghost" href="/devices/">查看设备指南</a>
+          <a class="btn btn-ghost" href="/search/">全站搜索</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

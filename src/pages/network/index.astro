@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { GLOBAL_REGIONS } from '../../data/content';
+---
+
+<BaseLayout
+  title="全球网络地区知识索引：常见节点地区特征与使用注意｜梯子之家"
+  description="介绍香港、日本、新加坡、台湾、美国、韩国与欧洲等常见网络地区的基础互联特点与服务地区政策差异，不代表实时节点在线状态。"
+  canonicalPath="/network/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '全球网络知识', url: '/network/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '全球网络地区知识索引',
+    url: `${SITE.domain}/network/`,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>全球网络知识</span>
+      </nav>
+
+      <h1>全球网络地区知识索引</h1>
+      <p style="max-width:76ch;">
+        本页整理常见海外网络地区的基础物理距离特征与服务地区规则差异，仅作网络知识参考，<strong>不表示任何品牌当前节点在线数量、实时速度或延迟承诺</strong>。
+      </p>
+
+      <div class="grid-3" style="margin-top:24px;">
+        {GLOBAL_REGIONS.map((reg) => (
+          <article class="card">
+            <span class="badge badge-blue" style="margin-bottom:8px;">{reg.enName}</span>
+            <h2 style="font-size:1.25rem; margin-bottom:8px;">{reg.name}</h2>
+            <p style="font-size:0.9375rem; margin-bottom:10px;">{reg.typicalUse}</p>
+            <p style="font-size:0.875rem; color:var(--warn); margin-bottom:0;"><strong>注意事项：</strong>{reg.caution}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

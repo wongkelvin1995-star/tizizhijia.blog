@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="个人中心：本地收藏与最近浏览｜梯子之家"
+  description="管理您的本地收藏品牌、收藏文章、最近浏览记录与套餐对比清单（仅保存在当前浏览器 localStorage）。"
+  canonicalPath="/account/"
+  noindex={true}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '个人中心', url: '/account/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>个人中心</span>
+      </nav>
+
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <div>
+          <h1>个人中心（纯本地存储）</h1>
+          <p style="margin-bottom:0;">以下记录仅保存在您当前浏览器的 localStorage 中，不提供云端同步，也不收集任何订阅凭据。</p>
+        </div>
+        <button id="clear-all-local-btn" class="btn btn-ghost btn-sm" type="button">清空全部本地记录</button>
+      </div>
+
+      <div class="grid-2 grid-mobile-1">
+        <section class="card">
+          <h2>收藏的机场品牌</h2>
+          <div id="acc-fav-brands" style="color:var(--muted);">加载中…</div>
+        </section>
+
+        <section class="card">
+          <h2>收藏的文章</h2>
+          <div id="acc-fav-articles" style="color:var(--muted);">加载中…</div>
+        </section>
+
+        <section class="card">
+          <h2>最近浏览</h2>
+          <div id="acc-recent-views" style="color:var(--muted);">加载中…</div>
+        </section>
+
+        <section class="card">
+          <h2>套餐对比清单</h2>
+          <div id="acc-compare-list" style="color:var(--muted);">加载中…</div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var KEYS = {
+        brands: 'tzzj_fav_brands',
+        articles: 'tzzj_fav_articles',
+        recent: 'tzzj_recent_views',
+        compare: 'tzzj_compare_plans',
+      };
+
+      function read(k) {
+        try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; }
+      }
+
+      function renderAll() {
+        var bEl = document.getElementById('acc-fav-brands');
+        var aEl = document.getElementById('acc-fav-articles');
+        var rEl = document.getElementById('acc-recent-views');
+        var cEl = document.getElementById('acc-compare-list');
+
+        var brands = read(KEYS.brands);
+        bEl.innerHTML = brands.length
+          ? '<ul style="padding-left:18px;display:grid;gap:6px;">' + brands.map(function (b) { return '<li><a href="' + b.url + '">' + b.name + '</a></li>'; }).join('') + '</ul>'
+          : '暂无收藏品牌，可前往 <a href="/brands/">机场品牌索引</a> 添加。';
+
+        var articles = read(KEYS.articles);
+        aEl.innerHTML = articles.length
+          ? '<ul style="padding-left:18px;display:grid;gap:6px;">' + articles.map(function (a) { return '<li><a href="' + a.url + '">' + a.title + '</a></li>'; }).join('') + '</ul>'
+          : '暂无收藏文章，可前往 <a href="/articles/">阅读中心</a> 添加。';
+
+        var recent = read(KEYS.recent);
+        rEl.innerHTML = recent.length
+          ? '<ul style="padding-left:18px;display:grid;gap:6px;">' + recent.map(function (r) { return '<li><a href="' + r.url + '">' + r.title + '</a> <span style="font-size:0.8125rem;">(' + (r.time || '') + ')</span></li>'; }).join('') + '</ul>'
+          : '暂无最近浏览记录。';
+
+        var cmp = read(KEYS.compare);
+        cEl.innerHTML = cmp.length
+          ? '<ul style="padding-left:18px;display:grid;gap:6px;">' + cmp.map(function (c) { return '<li>' + c.brand + ' · ' + c.name + '（' + c.price + ' / ' + c.cycle + '）</li>'; }).join('') + '</ul><p style="margin-top:10px;"><a href="/plans/">前往套餐对比表查看详情 →</a></p>'
+          : '暂无加入对比的套餐，可前往 <a href="/plans/">套餐研究</a> 添加。';
+      }
+
+      var clearBtn = document.getElementById('clear-all-local-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          Object.keys(KEYS).forEach(function (k) {
+            try { localStorage.removeItem(KEYS[k]); } catch (e) {}
+          });
+          renderAll();
+        });
+      }
+
+      renderAll();
+    })();
+  </script>
+</BaseLayout>

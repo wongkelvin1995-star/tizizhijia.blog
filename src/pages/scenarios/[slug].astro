@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { SCENARIOS, type ScenarioMeta } from '../../data/scenarios';
+import { getAllBrands } from '../../lib/brands';
+
+export function getStaticPaths() {
+  return SCENARIOS.map((sc) => ({
+    params: { slug: sc.slug },
+    props: { scenario: sc },
+  }));
+}
+
+interface Props {
+  scenario: ScenarioMeta;
+}
+
+const { scenario } = Astro.props;
+const brands = getAllBrands();
+const matchedBrands = scenario.relatedBrands
+  .map((slug) => brands.find((b) => b.slug === slug))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+---
+
+<BaseLayout
+  title={`${scenario.name}的设备与流量需求指南｜梯子之家`}
+  description={scenario.summary}
+  canonicalPath={scenario.url}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '使用场景', url: '/scenarios/' },
+    { name: scenario.name, url: scenario.url },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${scenario.name}的网络与设备需求分析`,
+    datePublished: SITE.publishedDate,
+    dateModified: SITE.updatedDate,
+    author: { '@type': 'Organization', name: SITE.author },
+    mainEntityOfPage: `${SITE.domain}${scenario.url}`,
+  }}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/scenarios/">使用场景</a><span>/</span>
+        <span>{scenario.name}</span>
+      </nav>
+
+      <div class="card" style="margin-bottom:24px;">
+        <span class="badge badge-aurora" style="margin-bottom:10px;">{scenario.icon} {scenario.badge} · {scenario.hourlyGbRange}</span>
+        <h1>{scenario.name}的设备与网络需求</h1>
+        <p style="font-size:1.0625rem;">{scenario.summary}</p>
+        <p style="font-size:0.9rem; margin-bottom:4px;"><strong>典型用户人群：</strong>{scenario.typicalUsers}</p>
+        <p style="font-size:0.9rem; margin-bottom:4px;"><strong>常见使用设备：</strong>{scenario.typicalDevices}</p>
+        <p style="font-size:0.9rem; margin-bottom:0;"><strong>套餐选择重点：</strong>{scenario.planSelectionFocus}</p>
+      </div>
+
+      <div class="grid-2 grid-mobile-1" style="margin-bottom:24px;">
+        <section class="card">
+          <h2>核心需求维度与流量因素</h2>
+          <p style="font-size:0.9rem; color:var(--muted);">{scenario.trafficFactors}</p>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:0;">
+            {scenario.keyRequirements.map((r) => (
+              <li>{r}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>选购与设备核验清单</h2>
+          <ul style="padding-left:20px; color:var(--muted); display:grid; gap:8px; margin-bottom:0;">
+            {scenario.selectionChecklist.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {matchedBrands.length > 0 && (
+        <section class="card" style="margin-bottom:24px;">
+          <h2>相关品牌参考入口（节选自 {brands.length} 家品牌资料库）</h2>
+          <div class="grid-4" style="margin-top:12px;">
+            {matchedBrands.map((b) => (
+              <a href={b.url} class="card card-interactive" style="padding:14px; text-decoration:none;">
+                <strong style="display:block; color:var(--ink); margin-bottom:4px;">#{String(b.displayOrder).padStart(2, '0')} {b.name}</strong>
+                <span style="font-size:0.82rem; color:var(--muted);">
+                  {b.minMonthlyPrice !== null ? `历史月付 ¥${b.minMonthlyPrice} 起` : '查看历史报价'}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary btn-sm" href="/scenarios/#traffic-estimator">用流量预算计算器精确测算</a>
+        <a class="btn btn-secondary btn-sm" href="/scenarios/#plan-matcher">匹配 {brands.length} 家品牌套餐</a>
+        <a class="btn btn-ghost btn-sm" href="/brands/">浏览 {brands.length} 家品牌资料</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

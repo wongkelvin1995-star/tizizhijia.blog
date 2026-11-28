@@ -1,0 +1,390 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { ORIGINAL_ARTICLES, ARTICLE_CATEGORIES } from '../../data/articles';
+
+const title = '梯子教程与网络知识大全｜客户端、设备及选购指南 - 梯子之家';
+const description =
+  '梯子之家原创知识中心，提供新手入门、客户端教程、设备适配、机场套餐研究、家庭网络、连接故障排查及安全使用指南。';
+
+const categoryMap = Object.fromEntries(ARTICLE_CATEGORIES.map((c) => [c.name, c]));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/articles/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '阅读中心', url: '/articles/' },
+  ]}
+  schemaExtra={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '梯子之家网络知识与实用教程中心',
+    url: `${SITE.domain}/articles/`,
+  }}
+>
+  <section class="hub-hero hub-hero-articles">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>阅读中心</span>
+      </nav>
+
+      <div class="hub-hero-card">
+        <span class="hub-eyebrow">KNOWLEDGE ONE MAX — LEARNING CENTER</span>
+        <h1>梯子之家网络知识与实用教程中心</h1>
+        <p class="hub-lead">
+          专注梯子工具、客户端选择、设备使用、机场套餐研究、家庭网络及常见问题解决。通过系统化原创教程与实用选购指南，帮助新手及进阶用户建立更全面的网络使用知识。
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="badge badge-mint">共收录 {ORIGINAL_ARTICLES.length} 篇专题教程</span>
+          <span class="badge badge-blue">覆盖 8 大知识分类</span>
+          <span class="badge badge-neutral">同步 34 家品牌最新资料</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <!-- 八大分类筛选与关键词搜索 -->
+      <div class="card art-filter-panel" style="margin-bottom:24px;">
+        <div class="art-search-row">
+          <div style="flex:1; min-width:240px;">
+            <label for="art-search-input" class="sr-only">搜索教程关键词</label>
+            <input
+              id="art-search-input"
+              type="search"
+              placeholder="搜索文章标题或关键词，如：Clash、月付、4K、小火箭、断连..."
+              autocomplete="off"
+              class="art-search-input"
+            />
+          </div>
+          <span id="art-result-meta" style="font-size:0.86rem; color:var(--muted);">
+            共 {ORIGINAL_ARTICLES.length} 篇文章
+          </span>
+        </div>
+
+        <div class="art-cat-tabs" role="tablist" aria-label="文章八大分类筛选">
+          <button type="button" class="art-cat-btn active" data-cat="all" role="tab" aria-selected="true">
+            全部分类 ({ORIGINAL_ARTICLES.length})
+          </button>
+          {ARTICLE_CATEGORIES.map((cat) => {
+            const cnt = ORIGINAL_ARTICLES.filter((a) => a.category === cat.name).length;
+            return (
+              <button
+                type="button"
+                class="art-cat-btn"
+                data-cat={cat.name}
+                style={`--cat-color:${cat.color}; --cat-bg:${cat.bg};`}
+                role="tab"
+                aria-selected="false"
+              >
+                {cat.code}. {cat.name} ({cnt})
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- 文章三列网格 -->
+      <div class="grid-3" id="articles-grid">
+        {ORIGINAL_ARTICLES.map((art) => {
+          const catMeta = categoryMap[art.category] || { color: '#1E54D7', bg: '#EAF2FF', code: '00' };
+          return (
+            <article
+              class="card card-interactive art-card"
+              data-category={art.category}
+              data-search={`${art.title} ${art.summary} ${art.category}`.toLowerCase()}
+            >
+              <div class="art-card-top">
+                <span
+                  class="art-cat-pill"
+                  style={`color:${catMeta.color}; background:${catMeta.bg}; border-color:color-mix(in srgb, ${catMeta.color} 25%, #fff);`}
+                >
+                  {catMeta.code} · {art.category}
+                </span>
+                <span class="art-date">{art.updatedAt}</span>
+              </div>
+
+              <h2 class="art-title">
+                <a href={art.url}>{art.title}</a>
+              </h2>
+
+              <p class="art-summary">{art.summary}</p>
+
+              <div class="art-footer">
+                <span class="art-faq-count">含 {art.faqs.length} 个 FAQ</span>
+                <a class="btn btn-ghost btn-sm" href={art.url}>阅读全文 →</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div id="art-empty" class="card" hidden style="text-align:center; padding:32px; margin-top:20px;">
+        <h3>未找到匹配的教程文章</h3>
+        <p style="color:var(--muted);">请尝试更换关键词或切换回全部分类。</p>
+        <button type="button" id="art-reset-btn" class="btn btn-primary btn-sm">查看全部文章</button>
+      </div>
+
+      <!-- 分页控件 -->
+      <nav class="art-pagination" id="art-pagination" aria-label="文章分页导航"></nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function initArticlesFilterAndPagination() {
+    const PER_PAGE = 12;
+    let activeCat = 'all';
+    let currentPage = 1;
+
+    const searchInput = document.getElementById('art-search-input');
+    const catBtns = Array.from(document.querySelectorAll('.art-cat-btn'));
+    const cards = Array.from(document.querySelectorAll('#articles-grid .art-card'));
+    const metaEl = document.getElementById('art-result-meta');
+    const emptyEl = document.getElementById('art-empty');
+    const resetBtn = document.getElementById('art-reset-btn');
+    const pagerEl = document.getElementById('art-pagination');
+
+    function render() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const matched = cards.filter((card) => {
+        const c = card.getAttribute('data-category') || '';
+        const s = card.getAttribute('data-search') || '';
+        const matchCat = activeCat === 'all' || c === activeCat;
+        const matchQ = !q || s.includes(q);
+        return matchCat && matchQ;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(matched.length / PER_PAGE));
+      if (currentPage > totalPages) currentPage = 1;
+
+      const start = (currentPage - 1) * PER_PAGE;
+      const end = start + PER_PAGE;
+      const pageSet = new Set(matched.slice(start, end));
+
+      cards.forEach((card) => {
+        card.style.display = pageSet.has(card) ? '' : 'none';
+      });
+
+      if (metaEl) {
+        metaEl.textContent = `匹配 ${matched.length} 篇文章 · 第 ${currentPage} / ${totalPages} 页`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = matched.length > 0;
+      }
+
+      if (pagerEl) {
+        if (matched.length <= PER_PAGE) {
+          pagerEl.innerHTML = '';
+        } else {
+          const btns = [];
+          btns.push(
+            `<button type="button" class="btn btn-secondary btn-sm" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>`
+          );
+          for (let p = 1; p <= totalPages; p++) {
+            btns.push(
+              `<button type="button" class="btn ${p === currentPage ? 'btn-primary' : 'btn-secondary'} btn-sm" data-page="${p}">${p}</button>`
+            );
+          }
+          btns.push(
+            `<button type="button" class="btn btn-secondary btn-sm" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>下一页</button>`
+          );
+          pagerEl.innerHTML = btns.join('');
+          pagerEl.querySelectorAll('button[data-page]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const target = Number(b.getAttribute('data-page'));
+              if (target >= 1 && target <= totalPages) {
+                currentPage = target;
+                render();
+                document.getElementById('articles-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            });
+          });
+        }
+      }
+    }
+
+    catBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-cat') || 'all';
+        currentPage = 1;
+        catBtns.forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        render();
+      });
+    });
+
+    searchInput?.addEventListener('input', () => {
+      currentPage = 1;
+      render();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeCat = 'all';
+      currentPage = 1;
+      if (searchInput) searchInput.value = '';
+      catBtns.forEach((b, i) => {
+        b.classList.toggle('active', i === 0);
+        b.setAttribute('aria-selected', String(i === 0));
+      });
+      render();
+    });
+
+    render();
+  })();
+</script>
+
+<style>
+  .hub-hero-articles {
+    padding: 32px 0 28px;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.12), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.12), transparent 36%),
+      linear-gradient(180deg, #F3FAFF 0%, #F7FAFF 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hub-hero-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #D5E4FA;
+    border-radius: 20px;
+    padding: 26px;
+  }
+  .hub-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #0F766E;
+    background: #CCFBF1;
+    border: 1px solid #99F6E4;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hub-lead {
+    max-width: 82ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .art-filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .art-search-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .art-search-input {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid #D2E1FA;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+  .art-cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .art-cat-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #D5E4FA;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .art-cat-btn:hover {
+    border-color: var(--cat-color, #1E54D7);
+    color: var(--cat-color, #1E54D7);
+  }
+  .art-cat-btn.active {
+    background: var(--cat-color, #1E54D7);
+    border-color: var(--cat-color, #1E54D7);
+    color: #FFFFFF;
+  }
+  .art-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+  }
+  .art-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .art-cat-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .art-date {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .art-title {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.38;
+  }
+  .art-title a {
+    color: var(--ink);
+  }
+  .art-summary {
+    margin: 0;
+    font-size: 0.89rem;
+    line-height: 1.6;
+    color: var(--muted);
+    flex: 1;
+  }
+  .art-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #EAF0FA;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .art-faq-count {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .art-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  @media (max-width: 640px) {
+    .hub-hero-card {
+      padding: 18px 16px;
+    }
+  }
+</style>
