@@ -22,6 +22,22 @@
   --shadow-md: 0 10px 30px rgba(20, 36, 61, 0.08);
   --shadow-hover: 0 14px 36px rgba(36, 99, 235, 0.12);
   --container: 1280px;
+
+  /* Unified Chinese Typography System */
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --text-body: clamp(0.9375rem, 0.91rem + 0.14vw, 1.0625rem);
+  --text-sub: 0.875rem;
+  --text-h1: clamp(1.625rem, 1.35rem + 1.15vw, 2.5rem);
+  --text-h2: clamp(1.3125rem, 1.15rem + 0.7vw, 1.875rem);
+  --text-h3: clamp(1.0625rem, 1rem + 0.35vw, 1.375rem);
+  --lh-body: 1.8;
+  --lh-heading: 1.32;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --space-para: 1rem;
 }
 
 *,
@@ -37,9 +53,10 @@ html {
 
 body {
   margin: 0;
-  font-family: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  font-size: 16px;
-  line-height: 1.7;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--lh-body);
   color: var(--ink);
   background: var(--bg);
   background-image:
@@ -47,6 +64,22 @@ body {
     radial-gradient(circle at 88% 4%, rgba(129, 116, 232, 0.12), transparent 32%),
     radial-gradient(circle at 50% 24%, rgba(15, 156, 137, 0.06), transparent 45%);
   overflow-x: clip;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
 }
 
 a {
@@ -100,29 +133,34 @@ svg {
 
 h1, h2, h3, h4 {
   color: var(--ink);
-  line-height: 1.3;
+  line-height: var(--lh-heading);
   margin-top: 0;
   letter-spacing: -0.01em;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 3.2vw, 3rem);
-  font-weight: 800;
+  font-size: var(--text-h1);
+  font-weight: var(--weight-bold);
 }
 
 h2 {
-  font-size: clamp(1.375rem, 2.2vw, 2rem);
-  font-weight: 700;
+  font-size: var(--text-h2);
+  font-weight: var(--weight-semibold);
 }
 
 h3 {
-  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
-  font-weight: 700;
+  font-size: var(--text-h3);
+  font-weight: var(--weight-semibold);
 }
 
 p {
   margin-top: 0;
+  margin-bottom: var(--space-para);
   color: var(--muted);
+}
+
+strong, b {
+  font-weight: var(--weight-bold);
 }
 
 /* Header & Navigation */
@@ -149,7 +187,7 @@ p {
   gap: 10px;
   color: var(--ink);
   text-decoration: none;
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   min-height: 44px;
   flex-shrink: 0;
 }
